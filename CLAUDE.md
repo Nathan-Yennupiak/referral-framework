@@ -8,8 +8,9 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 ## Current milestone
 
 **M0: preflight, scaffold, pinned versions, CI.** Plan: `docs/plans/M0.md` (approved 14 December 2026).
-Status: scaffold built and tests passing locally; awaiting the candidate's go-ahead for `git init`, then a GitHub
-remote for "CI green". Open questions: D1–D5 (spec vs Chapter Three) and Q3–Q5 in the M0 plan.
+Status: scaffold built, tests passing locally (Node 24.22.1) and in the chaincode image (Node 22.12.0), first commit
+made on `main`. Remaining for "done": the candidate creates a private GitHub repository, we add it as `origin`,
+push, and confirm CI is green. Open questions: D1–D5 (spec vs Chapter Three) and Q3–Q5 in the M0 plan.
 
 Update this section at the start and end of every milestone.
 
