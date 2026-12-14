@@ -12,7 +12,8 @@ The specification is [`SPEC.md`](SPEC.md). The current milestone and the rules f
 
 ## Status
 
-Milestone **M0** (scaffold, pinned versions, CI). There is no application code yet.
+Milestone **M1**: the shared domain model (`packages/common`) and the synthetic workload generator and replayer
+(`packages/workload`). Neither system under test exists yet (baseline from M2, prototype from M5).
 
 ## Requirements
 
@@ -26,6 +27,10 @@ Milestone **M0** (scaffold, pinned versions, CI). There is no application code y
 ```sh
 pnpm install --frozen-lockfile
 pnpm run ci          # typecheck and unit tests
+
+# Workload (see docs/EXPERIMENTS.md); the thesis configuration must be APPROVED first
+node packages/workload/src/cli.ts generate --config packages/workload/config/thesis.yaml --seed <n> --out <dir>
+node packages/workload/src/cli.ts rate-check --out results/m1-rate-check/<UTC time>
 ```
 
 There is one command per stack (baseline, prototype, demo) and per experiment (E1–E4). They are added here as

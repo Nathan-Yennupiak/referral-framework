@@ -33,7 +33,12 @@ jobs:
       - run: node --version && pnpm --version
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
+      # Node 24.22.1: everything. Node 22.12.0 (chaincode runtime): common/ and the generator. The replayer's
+      # HTTP client (undici 8) needs Node >= 22.19 and only ever runs on the host's Node 24.
       - run: pnpm test
+        if: matrix.node == '24.22.1'
+      - run: pnpm run test:chaincode-runtime
+        if: matrix.node != '24.22.1'
 
   integration:
     name: Integration tests (on demand)

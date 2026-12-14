@@ -1,0 +1,35 @@
+# Thesis workload configuration (SPEC.md Section 14; docs/EXPERIMENTS.md).
+#
+# status: PROPOSED. The generator REFUSES to compute reference loads until the candidate approves these
+# values (docs/plans/M1.md Section 4.3, question M1-Q6). On approval: set status to APPROVED and approvedBy
+# to who approved and when, and record the decision in docs/DECISIONS.md. Values are not tuned afterwards.
+
+schema: workload-config/v1
+status: PROPOSED
+approvedBy: null
+calibrationVersion: cal-2026-12-v1
+
+# DECIDED (SPEC.md Section 14). The configuration guard rejects any change for non-TEST configs.
+region: { teachingHospitals: 1, regionalHospitals: 1, districtHospitals: 6, healthCentres: 24, chpsCompounds: 80 }
+ownership: { GHS: 0.6, CHAG: 0.2, PRIVATE: 0.2 }
+outcomes: { acknowledge: 0.9, redirect: 0.05, decline: 0.05, arrive: 0.83, counterReferral: 0.9, correction: 0.02 }
+
+# Calibration anchor: Surazu & Korsah (2023), 1,565 referred patients received in one year.
+# definition NAMED = referrals whose ISSUE or REDIRECT names the teaching hospital (M1-Q2, approved 2026-12-14;
+# see question M1-Q7 in docs/EXPERIMENTS.md about the alternative ARRIVED reading).
+anchor: { teachingHospitalInboundPerYear: 1565, definition: NAMED, daysPerYear: 365 }
+
+# PROPOSED (CONFIG, assumptions; no Ghanaian source gives these).
+origination: { CHPS: 1, HEALTH_CENTRE: 1, DISTRICT_HOSPITAL: 1, REGIONAL_HOSPITAL: 1 }
+routing:
+  districtToTeaching: 0.2    # a district hospital refers straight to the teaching hospital
+  lowerTierToTeaching: 0.02  # a CHPS compound or health centre refers straight to the teaching hospital
+maxRedirects: 3
+urgencyMix: { ROUTINE: 0.5, URGENT: 0.3, EMERGENCY: 0.2 }
+delaysMinutes: { decision: 60, arrivalOutcome: 240, counterReferral: 4320, correction: 120 }
+reasonCodes:
+  REDIRECT: [NO_BED, NO_SPECIALIST, EQUIPMENT_UNAVAILABLE]
+  DECLINE: [OUT_OF_SCOPE, INCOMPLETE_INFORMATION, NO_CAPACITY]
+  CORRECTION: [ENTERED_IN_ERROR, WRONG_URGENCY, WRONG_DOCUMENT]
+syntheticEpoch: "2026-01-01T00:00:00.000Z"
+durationDays: 30

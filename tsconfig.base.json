@@ -16,6 +16,8 @@
     "sourceMap": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
     "types": ["node"]
   }
 }

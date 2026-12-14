@@ -85,3 +85,69 @@ a reversed decision gets a new entry that refers to the old one.
   - setup-node v7.2.0
   - pnpm/action-setup v6.1.1
 - **Reason:** A tag such as `v7` can be moved to different code later; a commit hash cannot. This applies rule 10 to CI as well.
+
+## D-009 M1 started with M0's GitHub CI check still pending
+
+- **Date:** 2026-12-14
+- **Decision:** The candidate approved the M1 plan ("go ahead") before the GitHub repository existed. M1 work started; M0 stays open until the first push shows CI green.
+- **Reason:** CI cannot run without a remote, and the equivalent checks pass locally: Node 24.22.1 on the host, and Node 22.12.0 inside `fabric-nodeenv:2.5.8`. This is a departure from SPEC.md rule 7 (finish one milestone before the next), made with the candidate's approval.
+
+## D-010 Rules decisions C1–C9 and workload decisions M1-Q1 to M1-Q5 adopted as proposed
+
+- **Date:** 2026-12-14
+- **Decision:** Adopted as written in `docs/plans/M1.md` Sections 3 and 9, approved by the candidate. In summary:
+  - **C1:** every event repeats the referral's current `fromFacility` and `toFacility`.
+  - **C2:** the order of checks, with a fifth code `INVALID_EVENT` for malformed input.
+  - **C3:** an unregistered signer gets `NOT_AUTHORISED`; a wrong key gets `BAD_SIGNATURE`.
+  - **C4:** redirect targets.
+  - **C5:** corrections.
+  - **C6:** `documentHash`.
+  - **C7:** readers.
+  - **C8:** NHIA as a `READER` entry.
+  - **C9:** request and response signing.
+  - **M1-Q1:** largest-remainder ownership rounding.
+  - **M1-Q2:** "inbound" = named in `ISSUE` or `REDIRECT` (but see M1-Q7 in `docs/EXPERIMENTS.md`).
+  - **M1-Q3:** Bailey as a check only.
+  - **M1-Q4:** Nkyekyer as a qualitative note.
+  - **M1-Q5:** minimum gap D = 10 s.
+- **Implementation:** `packages/common/src/lifecycle.ts` (C1–C5); `packages/common/src/event.ts` (C6); `packages/common/src/read-rules.ts` (C7, C8); `packages/common/src/api.ts` (C9); `packages/workload/src/region.ts` and `schedule.ts` (M1-Q1, M1-Q5).
+
+## D-011 Strict Ed25519 verification (RFC 8032), not ZIP-215
+
+- **Date:** 2026-12-14
+- **Decision:** `verify(..., { zip215: false })`.
+- **Reason:** `@noble/ed25519` v3 defaults to ZIP-215 rules, which accept some non-canonical encodings. Strict verification means one event has only one valid signature encoding. That keeps idempotency (identical bytes) and `DUPLICATE_CONFLICT` unambiguous.
+- **Alternatives:** The ZIP-215 default, rejected for the reason above.
+
+## D-012 The rules take pre-fetched state (no I/O inside the rules)
+
+- **Date:** 2026-12-14
+- **Decision:** `decide(event, state, storedSameId, registry)` is a pure function. The caller fetches the referral's state, any stored event with the same `eventId`, and the registry, then passes them in.
+- **Reason:** One implementation must run unchanged in the baseline (PostgreSQL), in the chaincode (whose ledger reads are asynchronous) and in the verifier. A pure function also makes the rules deterministic, as chaincode endorsement requires. A test fails if the rule modules use a clock, randomness, timers, the process, the filesystem or the network.
+
+## D-013 Synthetic keys derived from the workload seed
+
+- **Date:** 2026-12-14
+- **Decision:** Each facility's Ed25519 private key is SHA-256(`referral-framework/workload-key/v1|seed=<seed>|id=<id>`).
+- **Reason:** Same seed → same keys → same signatures (Ed25519 is deterministic), which gives the byte-identical files SPEC.md Section 14 requires. No key files need storing. Keys are synthetic and only ever used on the laboratory network.
+
+## D-014 Analytic reference loads, cross-checked by simulation; a guard against computing them unapproved
+
+- **Date:** 2026-12-14
+- **Decision:**
+  - The 1x/10x/100x loads are computed exactly by recursion over the referral process (`packages/workload/src/model.ts`).
+  - The generator simulates the same process independently, and a test requires agreement within 4 standard errors for both anchor definitions.
+  - Every command that computes loads refuses a configuration whose status is `PROPOSED`.
+- **Reason:** An exact value is reproducible and explainable in a viva. The simulation check guards against an error in either implementation. The guard makes sure the parameters are approved before anyone, including the AI agent, sees what load they imply, so the "1 event/s exceeds 100x" check cannot be passed by tuning (`docs/plans/M1.md` Section 4.3).
+
+## D-015 The personal-data test checks for absence of free text, not names from a word list
+
+- **Date:** 2026-12-14
+- **Decision:** Instead of scanning generated files for personal names from a word list (as `docs/plans/M1.md` Section 5 proposed), the test proves that every string value in every generated event matches one of the schema's narrow patterns. Those are identifiers, codes, ULIDs, hex hashes, base64url tokens, signatures and timestamps, so no free-text field exists in which personal data could appear. It still scans for Ghana Card and Ghanaian phone-number patterns.
+- **Reason:** A word list of real names in the test fixtures would itself break SPEC.md rule 5 ("no real names anywhere, including fixtures"). The replacement is also a stronger guarantee.
+
+## D-016 The Node 22.12.0 CI job runs only what runs on Node 22
+
+- **Date:** 2026-12-14
+- **Decision:** CI on Node 22.12.0 runs `common/` and the generator tests (`pnpm run test:chaincode-runtime`). Node 24.22.1 runs everything. The command-line tool loads the replayer only when a replay command is used.
+- **Reason:** The replayer's HTTP client, `undici` 8.14.1, requires Node ≥ 22.19 and only ever runs on the host's Node 24. Everything bundled into the chaincode (`common/`) is tested on the chaincode's own Node version. The generator's pinned checksum is checked on both, and was confirmed identical on 2026-12-14.

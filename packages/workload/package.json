@@ -1,0 +1,25 @@
+{
+  "name": "@referral/workload",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Synthetic workload generator and open-loop replayer (SPEC.md Section 14).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "workload": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "workload": "node src/cli.ts"
+  },
+  "dependencies": {
+    "@referral/common": "workspace:*",
+    "commander": "15.1.0",
+    "pure-rand": "8.4.2",
+    "ulid": "3.0.2",
+    "undici": "8.14.1",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  }
+}

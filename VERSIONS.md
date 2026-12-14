@@ -29,8 +29,23 @@ milestone that needs it starts (exact tag and image digest recorded then).
 | vitest | 5.1.2 | in use |
 | @types/node | 24.19.5 | in use |
 
-Later packages (fast-check, Fastify, zod, @noble/hashes, @noble/ed25519, ULID, JCS, SQLite driver, React,
-Vite) are pinned in the milestone that first uses them.
+| fast-check | 4.11.0 | in use (M1, property tests) |
+
+## Runtime libraries
+
+| Package | Version | Used in | Notes |
+| --- | --- | --- | --- |
+| zod | 4.6.7 | common, workload | Schemas |
+| @noble/hashes | 2.5.0 | common | SHA-256, SHA-512 |
+| @noble/ed25519 | 3.3.0 | common | Ed25519, strict RFC 8032 verification (DECISIONS D-011) |
+| canonicalize | 5.1.0 | common | RFC 8785 JCS; requires Node ≥ 22 |
+| ulid | 3.0.2 | workload | Seeded ULIDs (never in common/, which the chaincode runs) |
+| pure-rand | 8.4.2 | workload | Seeded xoroshiro128+ |
+| undici | 8.14.1 | workload (replayer) | Requires Node ≥ 22.19; host only (DECISIONS D-016) |
+| commander | 15.1.0 | workload (CLI) | |
+| yaml | 2.9.1 | workload | Configuration files (not listed in the M1 plan; added for reading the generator's configuration) |
+
+Later packages (Fastify, SQLite driver, React, Vite) are pinned in the milestone that first uses them.
 
 ## Hyperledger Fabric
 
@@ -66,3 +81,4 @@ Vite) are pinned in the milestone that first uses them.
 | Date | Change | Reason |
 | --- | --- | --- |
 | 2026-12-14 | Initial pins (M0) | Plan `docs/plans/M0.md` approved |
+| 2026-12-14 | M1 libraries added (see the runtime library table) | Plan `docs/plans/M1.md` approved |

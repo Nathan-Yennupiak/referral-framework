@@ -7,10 +7,14 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 
 ## Current milestone
 
-**M0: preflight, scaffold, pinned versions, CI.** Plan: `docs/plans/M0.md` (approved 14 December 2026).
-Status: scaffold built, tests passing locally (Node 24.22.1) and in the chaincode image (Node 22.12.0), first commit
-made on `main`. Remaining for "done": the candidate creates a private GitHub repository, we add it as `origin`,
-push, and confirm CI is green. Open questions: D1–D5 (spec vs Chapter Three) and Q3–Q5 in the M0 plan.
+**M1: `common/` and the workload generator/replayer.** Plan: `docs/plans/M1.md` (approved 14 December 2026).
+Built and tested. Blocked on question **M1-Q6**: the candidate approves the model parameters in
+`packages/workload/config/thesis.yaml` (status PROPOSED), and question **M1-Q7** (anchor definition), before the
+reference loads are computed. **Never compute loads from PROPOSED parameters; never tune parameters after
+seeing loads.**
+
+**M0** is still open: the first push to GitHub must show CI green (DECISIONS D-009).
+Open questions: D1–D5 (spec vs Chapter Three) and Q3–Q5 in `docs/plans/M0.md`.
 
 Update this section at the start and end of every milestone.
 
@@ -42,6 +46,14 @@ pnpm install --frozen-lockfile   # install exactly what the lockfile pins
 pnpm run typecheck               # tsc --noEmit in every package
 pnpm test                        # Vitest, all packages
 pnpm run ci                      # typecheck + test, as CI runs it
+```
+
+```sh
+pnpm run test:chaincode-runtime  # the subset CI runs on Node 22.12.0 (chaincode runtime)
+node packages/workload/src/cli.ts generate --config <yaml> --seed <n> --out <dir>
+node packages/workload/src/cli.ts loads --config <yaml>        # refuses PROPOSED configs
+node packages/workload/src/cli.ts replay --workload <dir> --target <url> --mode light --out <dir>
+node packages/workload/src/cli.ts rate-check --out results/m1-rate-check/<UTC time>
 ```
 
 Stacks (baseline, prototype, demo) and experiments get one command each as they are built (M2 onwards).
