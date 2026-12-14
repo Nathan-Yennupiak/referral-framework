@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       integration:
-        description: "Also run integration tests (Docker stacks: the baseline from M2, the demo stack from M3)"
+        description: "Also run integration tests (Docker stacks: the baseline from M2, the demo stack from M3, the offline client from M4)"
         type: boolean
         default: false
 

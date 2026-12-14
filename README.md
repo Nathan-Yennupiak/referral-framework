@@ -12,10 +12,10 @@ The specification is [`SPEC.md`](SPEC.md). The current milestone and the rules f
 
 ## Status
 
-Milestone **M3**: the web console, first version (`packages/console`, `deploy/demo`), against the PostgreSQL
-baseline (`packages/baseline`, M2). Both are built on the shared domain model (`packages/common`) and tested with
-the synthetic workload (`packages/workload`). The prototype follows from M5.
-M3 was approved complete on 14 December 2026. Next: the offline facility client (M4, plan `docs/plans/M4.md`).
+Milestone **M4**: the offline facility client (`packages/client`) and the console's offline toggle, on top of the
+web console (`packages/console`, `deploy/demo`, M3) and the PostgreSQL baseline (`packages/baseline`, M2). All are
+built on the shared domain model (`packages/common`) and tested with the synthetic workload (`packages/workload`).
+The prototype follows from M5. M1, M2 and M3 were approved complete on 14 December 2026.
 
 ## Requirements
 
@@ -43,7 +43,7 @@ pnpm stack:demo up -d --wait      # then open http://127.0.0.1:8100
 pnpm stack:demo down
 
 # Integration tests (start their own stacks): conformance suite, database, fault hooks, 24-hour export chain,
-# console in a browser. The browser test needs headless Chromium once:
+# console in a browser, offline client properties against the baseline, a SIGKILL mid-delivery. The browser test needs headless Chromium once:
 pnpm --filter @referral/console exec playwright install --only-shell chromium
 pnpm test:integration
 ```

@@ -54,7 +54,7 @@ milestone that needs it starts (exact tag and image digest recorded then).
 | pg | 8.23.1 | baseline | node-postgres driver |
 | @fastify/static | 11.0.0 | console | Serves the built console pages |
 
-Later packages (SQLite driver, React, Vite) are pinned in the milestone that first uses them.
+Later packages are pinned in the milestone that first uses them.
 
 ## Hyperledger Fabric
 
@@ -73,7 +73,7 @@ Later packages (SQLite driver, React, Vite) are pinned in the milestone that fir
 | Component | Version | Status |
 | --- | --- | --- |
 | PostgreSQL | 19.0, image `postgres:19.0-alpine` @ sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89 (server log at start-up: "starting PostgreSQL 19.0 on x86_64-pc-linux-musl") | in use (M2); B-Q1, DECISIONS D-018 |
-| SQLite (offline queue) | pinned with its driver in M4 | proposed (M4) |
+| SQLite (offline queue) | 3.53.4, bundled in Node 24.22.1 and used through the built-in `node:sqlite` module ("Stability 1.2, Release candidate" since Node 24.15.0); measured with `select sqlite_version()` on the host and in the pinned node image. No npm dependency | in use (M4); O-Q1, DECISIONS D-022 |
 
 ## Container images (baseline M2, demo M3)
 
@@ -103,3 +103,4 @@ Both are pinned by digest in `deploy/baseline/Dockerfile` and `deploy/baseline/c
 | 2026-12-14 | M1 libraries added (see the runtime library table) | Plan `docs/plans/M1.md` approved |
 | 2026-12-14 | M2: fastify 5.12.9, pg 8.23.1, @types/pg 8.23.1; images node:24.22.1-alpine and postgres:19.0-alpine pinned by digest | Plan `docs/plans/M2.md` approved (B-Q1: PostgreSQL 19.0) |
 | 2026-12-14 | M3: react 19.3.1, vite 8.4.2, @vitejs/plugin-react 6.3.1, @fastify/static 11.0.0, playwright 1.66.0 (Chromium headless shell 160.0.8195.19) | Plan `docs/plans/M3.md` approved (D-020); vite 8.4.2, not 8.4.3 (D-021) |
+| 2026-12-14 | M4: no new dependency; SQLite 3.53.4 through Node's built-in `node:sqlite` | Plan `docs/plans/M4.md` approved (O-Q1, D-022) |

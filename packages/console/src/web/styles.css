@@ -35,3 +35,12 @@ button { padding: 0.35rem 0.8rem; margin-right: 0.4rem; font-size: 0.95rem; curs
 .timeline li { background: #fff; border: 1px solid #ddd; margin-bottom: 0.5rem; padding: 0.4rem 0.6rem; }
 .etype { font-weight: 700; }
 .event-body, .event-receipt { font-size: 0.88rem; color: #333; }
+.network { display: flex; align-items: center; gap: 0.3rem; }
+.net-on { color: #14532d; font-weight: 700; }
+.net-off { color: #9b1c1c; font-weight: 700; }
+.offline-note { background: #fff4d6; padding: 0.4rem 0.6rem; border-left: 4px solid #d99a00; }
+.badge-none { background: #e5e7eb; font-weight: 600; }
+.qstate { font-weight: 600; padding: 0 0.3rem; border-radius: 3px; background: #e5e7eb; }
+.qstate-COMMITTED { background: #dcfce7; }
+.qstate-REJECTED { background: #fde8e8; }
+.qstate-PENDING, .qstate-SUBMITTED { background: #fff4d6; }

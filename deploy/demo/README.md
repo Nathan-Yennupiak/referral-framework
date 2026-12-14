@@ -30,6 +30,16 @@ The database starts empty. A demonstration in the browser:
 2. Switch **Acting as** to the receiving facility. The same referral reloads with the buttons the rules allow: **Acknowledge**, then **Arrived**, then **Counter-refer**.
 3. Switch back to the referring facility to see the whole timeline, the receipts, the green "console checks" badge (click it for the details) and the access log.
 
+### The offline toggle (M4)
+
+Each facility acts through its own offline client. The header shows **Online / Offline**, a **Go offline / Go
+online** button and how many of its events are waiting; **Queue** shows them all. A demonstration of a conflict:
+
+1. As `CHPS-001`, issue a referral to `HC-001` (online). It opens with status ISSUED.
+2. **Go offline.** On the same referral, **Correct…** (any reason): the event is queued, and the page now shows the facility's last copy. Issue a second referral: it is queued too. **Queue** shows 2 waiting.
+3. Switch to `HC-001` (online), open the first referral (paste its id under Inbox → *Open referral by id*), and **Redirect…** it to `DH-001`.
+4. Switch back to `CHPS-001`, open **Queue**, **Go online**. Within about 2 s the queue drains. The second referral is committed. The correction is **REJECTED (INVALID_TRANSITION)**: it describes the referral as it was before the redirect. The summary line shows how long the queue took to empty after reconnection.
+
 ## Settings
 
 | Variable | Default | Meaning |

@@ -2,7 +2,10 @@
 // the browser, with its timeline shown." Drives headless Chromium through the console against the demo stack
 // (D-020, C-Q3), and checks the console backend against the real baseline.
 //
-// Writes screenshots and summary.json to results/m3-console-<UTC time>/.
+// M4 adds the offline toggle (docs/plans/M4.md Section 6): a facility goes offline, its queue fills, another facility
+// changes the referral meanwhile, and on reconnection the queue drains with the conflicting event rejected.
+//
+// Writes screenshots and summary.json to results/m3-console-<UTC time>/ and results/m4-console-offline-<UTC time>/.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,6 +18,7 @@ import { REPO, sampleMemory, startDemoStack, type DemoStack } from "./demo-stack
 const PROJECT = "referral-it-demo";
 const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
 const OUT = join(REPO, "results", `m3-console-${stamp}`);
+const OUT4 = join(REPO, "results", `m4-console-offline-${stamp}`);
 
 let stack: DemoStack;
 let memory: ReturnType<typeof sampleMemory>;
@@ -25,12 +29,14 @@ beforeAll(async () => {
   memory = sampleMemory(PROJECT);
   browser = await chromium.launch();
   mkdirSync(OUT, { recursive: true });
+  mkdirSync(OUT4, { recursive: true });
 }, 900_000);
 
 afterAll(async () => {
   await browser?.close();
   const peak = memory ? await memory.stop() : {};
   if (summary.steps.length > 0) writeFileSync(join(OUT, "summary.json"), `${JSON.stringify({ ...summary, peakMemoryMiB: peak }, null, 2)}\n`);
+  if (offline.steps.length > 0) writeFileSync(join(OUT4, "summary.json"), `${JSON.stringify({ ...offline, peakMemoryMiB: peak }, null, 2)}\n`);
   stack?.down();
 });
 
@@ -41,6 +47,14 @@ const summary = {
   referralId: null as string | null,
   steps: [] as { step: string; actingAs: string; status: string; screenshot: string }[],
   timeline: null as null | { types: string[]; receiptsShown: number; checksBadge: string; accessLogRows: number },
+};
+
+const offline = {
+  test: "M4: the console's offline toggle in the browser: queue fills offline, drains on reconnection, conflict rejected with its reason",
+  startedAt: new Date().toISOString(),
+  referralId: null as string | null,
+  steps: [] as { step: string; actingAs: string; screenshot: string }[],
+  finalQueue: null as null | { type: string; state: string; reasonCode: string | null }[],
 };
 
 const post = async (path: string, body: unknown) => {
@@ -56,22 +70,22 @@ describe("console backend against the baseline", () => {
   it("runs a full lifecycle, holds verified receipts, and passes the baseline's rejections through", async () => {
     const issued = await post("/api/referrals", { as: "CHPS-002", to: "HC-001", urgency: "ROUTINE", referralReason: "SEVERE_MALARIA" });
     expect(issued.status).toBe(200);
-    expect(issued.body.receiptValid).toBe(true);
-    expect(issued.body.responseSignatureValid).toBe(true);
+    expect(issued.body.state).toBe("COMMITTED"); // through CHPS-002's own queue, with a verified receipt
     const id = issued.body.referralId as string;
 
-    // The wrong facility: the baseline's own code comes back (the console never pre-empts the rules).
+    // The wrong facility: the baseline's own code comes back, and the event stays in the queue as REJECTED (the
+    // console never pre-empts the rules).
     const wrong = await post(`/api/referrals/${id}/actions`, { as: "CHPS-002", type: "ACKNOWLEDGE" });
-    expect(wrong.status).toBe(403);
-    expect(wrong.body.error.code).toBe("NOT_AUTHORISED");
+    expect(wrong.status).toBe(200);
+    expect(wrong.body).toMatchObject({ state: "REJECTED", reasonCode: "NOT_AUTHORISED" });
 
     const redirect = await post(`/api/referrals/${id}/actions`, { as: "HC-001", type: "REDIRECT", redirectTo: "DH-001", reason: "NO_BED" });
-    expect(redirect.status).toBe(200);
+    expect(redirect.body.state).toBe("COMMITTED");
     for (const type of ["ACKNOWLEDGE", "ARRIVAL", "COUNTER_REFERRAL"]) {
-      expect((await post(`/api/referrals/${id}/actions`, { as: "DH-001", type })).status).toBe(200);
+      expect((await post(`/api/referrals/${id}/actions`, { as: "DH-001", type })).body.state).toBe("COMMITTED");
     }
     const correction = await post(`/api/referrals/${id}/actions`, { as: "CHPS-002", type: "CORRECTION", corrects: issued.body.eventId, reason: "WRONG_URGENCY" });
-    expect(correction.status).toBe(200);
+    expect(correction.body.state).toBe("COMMITTED");
 
     const t = await get(`/api/referrals/${id}?as=CHPS-002`);
     expect(t.status).toBe(200);
@@ -185,4 +199,79 @@ describe("acceptance flow in the browser", () => {
     await record("Inbox", "HC-001", "CLOSED");
     await page.close();
   }, 120_000);
+});
+
+describe("offline toggle in the browser (M4)", () => {
+  it("queues while offline, drains on reconnection, and shows a conflicting event rejected with its reason", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    let shot = 0;
+    const record = async (step: string, actingAs: string) => {
+      shot += 1;
+      const file = `${String(shot).padStart(2, "0")}-${step.toLowerCase().replace(/[^a-z]+/g, "-")}.png`;
+      await page.screenshot({ path: join(OUT4, file), fullPage: true });
+      offline.steps.push({ step, actingAs, screenshot: file });
+    };
+    const actAs = (id: string) => page.getByLabel("Acting as").selectOption(id);
+    const network = (state: "Online" | "Offline") => page.getByTestId("network-state").filter({ hasText: new RegExp(`^${state}$`) }).waitFor();
+
+    await page.goto(stack.consoleUrl);
+    await actAs("CHPS-003");
+    await network("Online");
+
+    // 1. Online: CHPS-003 refers a patient to HC-001.
+    await page.getByRole("link", { name: "New referral" }).click();
+    await page.getByLabel("Receiving facility").selectOption("HC-001");
+    await page.getByRole("button", { name: "Issue referral" }).click();
+    await page.waitForURL(/#\/referral\/[0-9A-Z]{26}$/);
+    const referralId = /#\/referral\/([0-9A-Z]{26})$/.exec(page.url())![1]!;
+    offline.referralId = referralId;
+    await page.getByTestId("referral-status").filter({ hasText: /^ISSUED$/ }).waitFor();
+
+    // 2. CHPS-003 loses connectivity, then corrects its referral and issues a second one: both queue.
+    await page.getByRole("button", { name: "Go offline" }).click();
+    await network("Offline");
+    await page.getByRole("button", { name: "Correct…" }).click();
+    await page.getByLabel("Reason code").selectOption("WRONG_URGENCY");
+    await page.getByRole("button", { name: "Submit correct" }).click();
+    await page.getByRole("status").filter({ hasText: /queued at this facility/ }).waitFor();
+    await page.getByText(/is offline: this is its last copy/).waitFor();
+    await page.getByRole("link", { name: "New referral" }).click();
+    await page.getByLabel("Receiving facility").selectOption("HC-001");
+    await page.getByRole("button", { name: "Issue referral" }).click();
+    await page.waitForURL(/#\/queue$/);
+    await page.getByTestId("queue-count").filter({ hasText: /^2 waiting$/ }).waitFor();
+    await record("Offline queue filling", "CHPS-003");
+
+    // 3. Meanwhile HC-001, online, redirects the first referral to DH-001.
+    await actAs("HC-001");
+    await network("Online");
+    await page.goto(`${stack.consoleUrl}/#/referral/${referralId}`);
+    await page.getByRole("button", { name: "Redirect…" }).click();
+    await page.getByLabel("Redirect to").selectOption("DH-001");
+    await page.getByRole("button", { name: "Submit redirect" }).click();
+    await page.getByRole("status").filter({ hasText: /Redirect: committed/ }).waitFor();
+    await record("Meanwhile redirected", "HC-001");
+
+    // 4. CHPS-003 reconnects: the queue drains; the correction no longer describes the referral and is rejected.
+    await actAs("CHPS-003");
+    await page.goto(`${stack.consoleUrl}/#/queue`);
+    await network("Offline");
+    await page.getByRole("button", { name: "Go online" }).click();
+    await network("Online");
+    await page.getByTestId("queue-count").filter({ hasText: /^0 waiting$/ }).waitFor({ timeout: 20_000 });
+    const rows = page.getByTestId("queue-row");
+    await page.locator('[data-testid="queue-row"][data-type="CORRECTION"][data-state="REJECTED"]').waitFor();
+    const final = await rows.evaluateAll((els) =>
+      els.map((e) => ({ type: e.getAttribute("data-type")!, state: e.getAttribute("data-state")!, text: (e as unknown as { innerText: string }).innerText })),
+    );
+    offline.finalQueue = final.map((r) => ({ type: r.type, state: r.state, reasonCode: /INVALID_TRANSITION|NOT_AUTHORISED|BAD_SIGNATURE|DUPLICATE_CONFLICT|INVALID_EVENT/.exec(r.text)?.[0] ?? null }));
+    expect(offline.finalQueue).toEqual([
+      { type: "ISSUE", state: "COMMITTED", reasonCode: null },
+      { type: "CORRECTION", state: "REJECTED", reasonCode: "INVALID_TRANSITION" },
+      { type: "ISSUE", state: "COMMITTED", reasonCode: null },
+    ]);
+    await page.getByText(/last reconnection: queue empty after \d+ ms/).waitFor();
+    await record("Reconnected queue drained", "CHPS-003");
+    await page.close();
+  }, 180_000);
 });

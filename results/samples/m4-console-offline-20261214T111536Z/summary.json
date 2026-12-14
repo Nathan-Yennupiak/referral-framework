@@ -1,0 +1,45 @@
+{
+  "test": "M4: the console's offline toggle in the browser: queue fills offline, drains on reconnection, conflict rejected with its reason",
+  "startedAt": "2026-12-14T11:15:36.860Z",
+  "referralId": "01M9T48EKR4W1B2ZF9JXMNDM82",
+  "steps": [
+    {
+      "step": "Offline queue filling",
+      "actingAs": "CHPS-003",
+      "screenshot": "01-offline-queue-filling.png"
+    },
+    {
+      "step": "Meanwhile redirected",
+      "actingAs": "HC-001",
+      "screenshot": "02-meanwhile-redirected.png"
+    },
+    {
+      "step": "Reconnected queue drained",
+      "actingAs": "CHPS-003",
+      "screenshot": "03-reconnected-queue-drained.png"
+    }
+  ],
+  "finalQueue": [
+    {
+      "type": "ISSUE",
+      "state": "COMMITTED",
+      "reasonCode": null
+    },
+    {
+      "type": "CORRECTION",
+      "state": "REJECTED",
+      "reasonCode": "INVALID_TRANSITION"
+    },
+    {
+      "type": "ISSUE",
+      "state": "COMMITTED",
+      "reasonCode": null
+    }
+  ],
+  "peakMemoryMiB": {
+    "referral-it-demo-console-1": 54.34,
+    "referral-it-demo-baseline-1": 43.21,
+    "referral-it-demo-postgres-1": 46.43,
+    "referral-it-demo-escrow-1": 39.1
+  }
+}

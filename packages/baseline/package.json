@@ -5,6 +5,9 @@
   "description": "Baseline: one custodian's service and PostgreSQL database, with signed escrow exports (SPEC.md Section 9).",
   "license": "Apache-2.0",
   "type": "module",
+  "exports": {
+    "./testing/stack": "./test/integration/stack.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"

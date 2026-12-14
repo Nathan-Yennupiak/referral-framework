@@ -184,4 +184,99 @@ during measured runs.
 - **Nothing typed reaches an event (R4).** Facilities, urgency and reason codes are chosen from lists. The patient token is random. The referral reason goes into a **synthetic referral document** that stays in the console; the `ISSUE` carries only that document's SHA-256 (D-020, C-Q1).
 - **Reads are recorded (R8).** Opening a timeline, and preparing an action, read the referral's history through the shared API, so the serving system records an access event each time. The access-log screen shows these too.
 - **The badge** ("console checks", D-020 C-Q2) is computed by the backend with the shared code: the serving system's signature on the response; each event's facility signature; a replay of the lifecycle rules over the history; increasing indexes; and each receipt the console holds. The M6 verifier replaces it.
-- **Receipts** for events the console submitted are kept in its data volume, with the synthetic documents. The offline facility client (M4) takes this over.
+- **Since M4, every facility acts through its own offline client** (Section 9), embedded in the backend, each with its own queue file and network switch. Receipts are kept by those clients; only the synthetic documents remain in the console's own store. An **Online / Offline** switch and a **queue panel** show the protocol at work: offline, a facility's events queue and its reads fail; on reconnection the queue drains, and any event that no longer fits the referral is rejected with its reason. When a facility is offline the timeline shows its last copy plus its queued events, clearly labelled, and the console checks are not run on it.
+
+## 9. The offline facility client (M4)
+
+The offline client (`packages/client`) lets a facility record referral events whether or not it can reach the
+shared record, and delivers them when it can (R7; SPEC.md Section 11; plan `docs/plans/M4.md`; decisions D-022 and
+D-023). It is one per facility, holding the facility's key and a SQLite file. It is the same code against the
+baseline and against the prototype, and it talks only through the shared API.
+
+### 9.1 What it stores
+
+| Table | Contents |
+| --- | --- |
+| `queue` | One row per recorded event: creation sequence number, the signed event's **exact canonical bytes**, its state, and, once final, its verified receipt or its reason code. Also counters (attempts, failures), the current target and the time of the next attempt |
+| `referrals` | The last history this facility read for each referral it knows |
+| `journal` | Every recording, send, answer, retry, failover and connectivity change, with time and queue length |
+
+SQLite runs in WAL mode with `synchronous=FULL`. Every change below is one transaction, written **before** the
+client acts on it.
+
+### 9.2 The states of a queued event
+
+```
+ record()          send begins           receipt verified
+ ───────> PENDING ───────────> SUBMITTED ─────────────────> COMMITTED   (final; receipt kept)
+                                   │  ▲
+              no answer, 503,      │  │ retry (same bytes) after backoff;
+              unverified answer    └──┘ failover after 2 failures in a row
+                                   │
+                                   └──────────────────────> REJECTED    (final; reason code kept; never retried)
+                                     a shared-rules rejection, signed by the serving system
+```
+
+- **PENDING:** signed and stored; never sent.
+- **SUBMITTED:** sent at least once; the outcome is **unknown** (the request may or may not have arrived).
+- **COMMITTED:** the serving system accepted it. The receipt verifies with the serving system's key and names this event, and the answer is signed.
+- **REJECTED:** the serving system refused it under the shared rules, with one of the shared codes, in a signed answer.
+
+### 9.3 The protocol, step by step
+
+1. **Sign locally.** `record(event)` checks the shared schema, that the facility signed it, and that the signature verifies. It then stores the canonical bytes as PENDING. No network is needed; recording never waits for one.
+2. **Order.** Of each referral's events, only the oldest one that is not final (the *head of the line*) may be sent. Different referrals go in parallel, up to 4 at once.
+3. **Send.** Mark SUBMITTED, then `POST /v1/events` with exactly the stored bytes, signed as a request by the facility.
+4. **Classify the answer:**
+
+   | Answer | Result |
+   | --- | --- |
+   | 200, signed, receipt verifies and matches | COMMITTED (if `duplicate: true`, also journal *a duplicate absorbed*) |
+   | A shared-rules rejection (`INVALID_EVENT`, `DUPLICATE_CONFLICT`, `NOT_AUTHORISED`, `BAD_SIGNATURE`, `INVALID_TRANSITION`), signed | REJECTED |
+   | No answer, timeout, network failure, `UNAVAILABLE` | transient |
+   | An answer not signed by the serving system, a receipt that does not verify, anything else | transient, journaled as an **anomaly** |
+
+5. **Retry transient failures** after 200 ms, 400, 800 and 1,600 ms, then every 2 s (±20% jitter), **without a time limit**. The facility is offline, not wrong. The client is never told that the network has come back: it notices at its next attempt, within about 2 s.
+6. **Fail over** after 2 transient failures in a row on one target, to the next target in the list (its own member's gateway first), at once. This is journaled.
+7. **Later events after a rejection** are still sent; the shared rules decide each one (O-Q2). The client has no rules of its own.
+
+### 9.4 Why nothing is lost or committed twice
+
+- **Nothing is lost.** An event is on disk before `record()` returns, and only a definite, signed answer makes it final. A crash at any point leaves it PENDING or SUBMITTED, and it is sent again.
+- **Nothing is committed twice.** Every send carries the *same bytes* under the same `eventId`. The serving system's idempotency rule (SPEC §8) answers a repeat with the original receipt (`duplicate: true`), instead of committing it again.
+- **Order is kept.** A referral's next event is not sent until the previous one is final, and the serving system commits in the order it receives.
+- **What SUBMITTED adds.** It makes the queue *honest* about uncertainty: after a crash, an event whose answer never came reads SUBMITTED, "may have arrived", not PENDING. Correctness does not depend on it; the three points above do (D-023).
+- **No forged outcome.** An unsigned answer cannot make the client give an event up (a forged rejection) or settle it (a forged acceptance).
+
+### 9.5 Working offline
+
+The client keeps the last history it read for each referral. `project(referralId)` replays that history, plus the
+facility's committed events not yet in it, plus its unfinished events, through the shared rules. That is the
+referral as this facility believes it is, and new events are built on it (rule C1).
+
+If another facility changed the referral meanwhile, the belief is out of date. The serving system's rules then
+reject the event, and the rejection is shown with its reason. This is the conflict E4 measures.
+
+### 9.6 What it records (for E4)
+
+From the journal and the queue:
+- queue length over time;
+- for each reconnection, the time until the queue was empty;
+- rejections by reason;
+- failovers;
+- duplicates absorbed;
+- transient failures;
+- anomalies.
+
+See `packages/client/src/journal.ts`.
+
+### 9.7 How it is tested
+
+- **The property test:** `packages/client/test/model.ts`, run against the in-memory server and against the real baseline. Four facilities make random sequences of offline periods, conflicting changes, simulated crashes before and after delivery, dropped requests and lost answers. Then all must drain. The test checks against **the serving system's record** that:
+  - every event ends COMMITTED or REJECTED with a shared code;
+  - every COMMITTED event is in the record exactly once, byte-identical, at its receipt's index;
+  - per-referral order is kept;
+  - every lost answer was absorbed as a duplicate.
+- **A real crash:** a child process is killed with `SIGKILL` mid-delivery and restarted on the same file (`kill.it.ts`).
+- **One rule at a time:** unit tests in `client.test.ts`.
+- **Mutation checks:** three deliberate breakages (no head-of-line ordering, a duplicate treated as a rejection, a re-signed resend) are each caught (D-023).

@@ -7,12 +7,15 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 
 ## Current milestone
 
-**M4: the offline facility client and the console's offline toggle.** Plan `docs/plans/M4.md`, written
-14 December 2026; **awaiting the candidate's approval** (O-Q1 to O-Q4). Do not write M4 code until it is approved.
+**M4: the offline facility client and the console's offline toggle.** Plan `docs/plans/M4.md`, approved
+14 December 2026 (O-Q1 to O-Q4 as recommended, D-022). Built and tested; **awaiting the candidate's review**
+(`docs/candidate-notes/M4.md`). Do not start M5a until approved.
 M1, M2 and M3 were approved complete on 14 December 2026. **Never change
 `packages/workload/config/thesis.yaml` without a new decision entry.**
 
-**M0** is still open: the first push to GitHub must show CI green (DECISIONS D-009).
+**M0** is still open: the first push to GitHub must show CI green (DECISIONS D-009). Pushed to
+https://github.com/Nathan-Yennupiak/referral-framework on 14 December 2026; the first run did not start because the
+GitHub account is locked for a billing issue (only the candidate can clear it).
 Open questions: D1–D5 (spec vs Chapter Three) and Q3–Q5 in `docs/plans/M0.md`.
 
 Update this section at the start and end of every milestone.
@@ -59,7 +62,8 @@ node packages/workload/src/cli.ts rate-check --out results/m1-rate-check/<UTC ti
 pnpm stack:baseline up -d --wait  # baseline stack (deploy/baseline/README.md); `down` to stop
 pnpm stack:baseline:faults up -d --wait   # with fault hooks (scenario runs only; needs ADMIN_TOKEN)
 pnpm stack:demo up -d --wait      # demo stack: baseline + web console on http://127.0.0.1:8100 (never in measured runs)
-pnpm test:integration            # Docker: conformance, database, faults, 24-hour export chain, console in Chromium
+pnpm test:integration            # Docker: conformance, database, faults, 24-hour export chain, console in Chromium,
+                                 # offline client properties against the baseline, SIGKILL mid-delivery
                                  # (once: pnpm --filter @referral/console exec playwright install --only-shell chromium)
 ```
 

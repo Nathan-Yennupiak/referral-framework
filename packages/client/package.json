@@ -1,0 +1,25 @@
+{
+  "name": "@referral/client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Offline facility client: local signing, a persistent SQLite queue, ordered delivery, receipts, failover (SPEC.md Section 11).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@referral/common": "workspace:*",
+    "ulid": "3.0.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@referral/baseline": "workspace:*",
+    "@referral/workload": "workspace:*"
+  }
+}

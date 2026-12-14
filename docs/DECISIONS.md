@@ -236,3 +236,42 @@ a reversed decision gets a new entry that refers to the old one.
   - **Demo stack.** `deploy/demo/compose.yaml` includes `deploy/baseline/compose.yaml` unchanged (Compose `include`), and adds the console on 127.0.0.1:8100 (`CONFIG`), with a 192 MiB limit and a 128 MiB heap (provisional, like every limit before M5a). The console image is built in two stages, so React and Vite are not in the running image.
   - **The browser test** uses Playwright as a library inside the Vitest integration run, so there is one test runner. It waits for visible results, not fixed delays, and it does not retry.
 - **Reason:** These keep the console a thin, honest window onto the shared API, and keep the supply-chain check intact.
+
+## D-022 Offline client decisions O-Q1 to O-Q4 (M4 plan approved)
+
+- **Date:** 2026-12-14
+- **Decision:** As recommended in `docs/plans/M4.md` Section 10:
+  - **O-Q1:** Node's built-in `node:sqlite` (Node 24.22.1; "Stability 1.2, Release candidate" since Node 24.15.0; bundles SQLite 3.53.4). No new dependency, no native build. Source: Node.js v24 documentation, https://nodejs.org/docs/latest-v24.x/api/sqlite.html.
+  - **O-Q2:** After an earlier event of a referral is rejected, the later events are still sent, and the shared rules decide each one. The client adds no rule of its own.
+  - **O-Q3:** Transient failures are retried without a time limit, with capped backoff, and every failure is counted. Rejections under the shared rules are final and never retried (SPEC §11.5).
+  - **O-Q4:** Backoff 200 ms initial, doubling, capped at 2 s, ±20% jitter; failover after 2 consecutive transient failures; 4 referrals in parallel; request timeout 10 s. These values shape E4's time-to-empty-queue equally on both systems, and are frozen with the other E4 settings before the predictions are written (M6).
+- **Alternatives:** `better-sqlite3` 13.2.0; client-side `PREDECESSOR_REJECTED`, or pausing a referral's queue; giving up after N attempts with an `EXPIRED` state.
+- **Reason:** One source of truth for every decision (the shared rules), no extra final states beyond SPEC §11, and no new native dependency.
+
+## D-023 Offline client implementation details (M4)
+
+- **Date:** 2026-12-14
+- **Decision:** Details that the M4 plan left open, or stated imprecisely, settled while building. None changes a requirement, an experiment or a prediction.
+  - **A correction to the plan's wording (Section 2.1).** The plan said marking `SUBMITTED` before sending "is the rule that makes crashes safe". A deliberate mutation showed this was imprecise: with `SUBMITTED` marked only after the answer, the properties still held. Crash safety comes from three things:
+    1. the exact bytes are stored before anything is sent;
+    2. only a definite, signed answer makes an event final;
+    3. every resend is byte-identical, so the serving system's idempotency rule absorbs a repeat.
+
+    Marking `SUBMITTED` first makes the queue **honest**: an event whose answer was lost in a crash reads "outcome unknown", not "never sent". A unit test now checks exactly that. `docs/ARCHITECTURE.md` Section 9.4 states it correctly.
+  - **Unsigned answers settle nothing.** An answer that does not verify with the serving system's key is treated as transient and journaled as an anomaly, whether it says "accepted" or "rejected". Otherwise a forged rejection could make a facility give an event up.
+  - **Fabric receipts** carry no signature of their own (a transaction id and block position). The client accepts one when the gateway's signed answer names the right event. The M6 verifier checks them against the ledger.
+  - **No reconnection shortcut.** The client is not told when connectivity returns. It notices at its next attempt, at most about 2 s later (the backoff cap). That delay is part of E4's time-to-empty-queue, identically on both systems.
+  - **The property tests run at two scales.**
+    - In memory: 100 runs of 20 to 45 commands, with simulated time.
+    - Against the baseline (the acceptance run): 25 runs of 40 to 70 commands (`CONFIG`), with the approved retry settings and real time.
+
+    Each run checks against what the serving system holds. The suite also fails if the runs did not exercise enough (commits, rejections, crashes, lost answers, offline periods), so it cannot pass vacuously. A first acceptance run met the properties with only 29 events in total. I judged that too thin, and lengthened the runs; I did not lower any bar.
+  - **Lost answers over HTTP.** In memory, the duplicates absorbed must equal the answers the test lost, exactly. Over HTTP, other requests of the same pass may still be in flight at a simulated crash, and they are absorbed as duplicates too. So the real-baseline run checks that every lost answer was absorbed, and leaves out the reverse.
+  - **Mutation checks.** Each of these deliberate breakages is caught by the tests:
+    - no head-of-line ordering (by a unit test; random runs rarely produce two events of one referral that are valid in either order);
+    - a duplicate answer treated as a rejection;
+    - a resend re-signed with a fresh timestamp.
+  - **The console embeds the clients.** One per facility, each with its own queue file in the console's volume and its own switch. Facility reads go through that switch too, so an offline facility can neither send nor read. Offline, the timeline shows the facility's last copy plus its queued events, labelled as such, and the console checks are not run on it.
+  - **A console bug fixed.** After a successful Redirect, the console page went blank: the reloaded actions no longer included Redirect while its form was still open. It had been present since M3. The new browser test found it, and the form is now shown only for an allowed action.
+  - **The baseline's test harness is exported** (`@referral/baseline/testing/stack`), so the client's integration tests start the same baseline stack the baseline's own tests do.
+- **Reason:** These keep the protocol's guarantees exact, and its evidence honest, before E4 is defined.

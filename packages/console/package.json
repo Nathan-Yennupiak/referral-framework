@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fastify/static": "11.0.0",
+    "@referral/client": "workspace:*",
     "@referral/common": "workspace:*",
     "@referral/workload": "workspace:*",
     "fastify": "5.12.9",

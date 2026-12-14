@@ -1,5 +1,5 @@
 // The console's pages (SPEC.md Section 13, first version: docs/plans/M3.md Section 2). Plain React and CSS.
-// Routes live in the URL hash: #/inbox, #/new, #/referral/<id>.
+// Routes live in the URL hash: #/inbox, #/new, #/queue, #/referral/<id>.
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
@@ -11,16 +11,20 @@ import {
   type AllowedAction,
   type ConsoleConfig,
   type Identity,
+  type QueueItem,
+  type QueuePanel,
   type Summary,
   type Timeline,
+  outcome,
 } from "./api.ts";
 
-type Route = { page: "inbox" } | { page: "new" } | { page: "referral"; id: string };
+type Route = { page: "inbox" } | { page: "new" } | { page: "queue" } | { page: "referral"; id: string };
 
 function parseRoute(hash: string): Route {
   const m = /^#\/referral\/([0-9A-Z]{26})$/.exec(hash);
   if (m) return { page: "referral", id: m[1]! };
   if (hash === "#/new") return { page: "new" };
+  if (hash === "#/queue") return { page: "queue" };
   return { page: "inbox" };
 }
 
@@ -64,12 +68,15 @@ export function App() {
         <nav>
           <a href="#/inbox">Inbox</a>
           <a href="#/new">New referral</a>
+          <a href="#/queue">Queue</a>
         </nav>
+        {config && acting && config.identities.find((i) => i.id === acting)?.kind === "FACILITY" && <NetworkToggle key={acting} facility={acting} />}
       </header>
       <main>
         {error && <p className="error">Cannot reach the console backend: {error}</p>}
         {config && acting && route.page === "inbox" && <Inbox config={config} acting={acting} />}
         {config && acting && route.page === "new" && <NewReferral config={config} acting={acting} />}
+        {config && acting && route.page === "queue" && <QueuePage key={acting} config={config} acting={acting} />}
         {config && acting && route.page === "referral" && <ReferralView key={`${route.id}|${acting}`} config={config} acting={acting} referralId={route.id} />}
       </main>
       <footer>Demonstration only. Not a measured component: no experiment result comes from this console.</footer>
@@ -226,7 +233,7 @@ function NewReferral({ config, acting }: { config: ConsoleConfig; acting: string
     setError(null);
     try {
       const r = await api.issue({ as: acting, to, urgency, referralReason: reason });
-      go(`#/referral/${r.referralId}`);
+      go(r.state === "COMMITTED" ? `#/referral/${r.referralId}` : "#/queue");
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -288,8 +295,9 @@ function ReferralView({ config, acting, referralId }: { config: ConsoleConfig; a
   const load = useCallback(async () => {
     setError(null);
     try {
-      setTimeline(await api.timeline(acting, referralId));
-      setAccess((await api.access(acting, referralId)).accessEvents);
+      const t = await api.timeline(acting, referralId);
+      setTimeline(t);
+      setAccess(t.fresh ? (await api.access(acting, referralId)).accessEvents : null);
     } catch (e) {
       setError(errorText(e));
     }
@@ -304,7 +312,7 @@ function ReferralView({ config, acting, referralId }: { config: ConsoleConfig; a
     setError(null);
     try {
       const r = await api.act(referralId, { as: acting, ...body });
-      setMessage(`${ACTION_LABELS[body.type] ?? body.type}: committed at index ${r.index}.`);
+      setMessage(outcome(r));
     } catch (e) {
       setError(`Rejected by the ${config.system.name}: ${errorText(e)}`);
     }
@@ -329,9 +337,15 @@ function ReferralView({ config, acting, referralId }: { config: ConsoleConfig; a
                 · from {timeline.state.fromFacility} to {timeline.state.toFacility}
               </>
             )}{" "}
-            · served by {timeline.servedBy ?? "?"}
+            · {timeline.fresh ? "fresh from the shared record" : "offline copy"}
           </p>
-          <Checks checks={timeline.checks} />
+          {!timeline.fresh && (
+            <p className="offline-note" role="note">
+              {acting} is offline: this is its last copy of the referral, plus its own queued events. Nothing here has been
+              re-checked against the shared record.
+            </p>
+          )}
+          {timeline.checks ? <Checks checks={timeline.checks} /> : <p className="badge badge-none">Console checks: not run (offline copy)</p>}
           <Actions acting={acting} allowed={timeline.allowed} config={config} timeline={timeline} onAct={act} />
           <h3>Timeline</h3>
           <ol className="timeline" aria-label="Timeline">
@@ -366,8 +380,15 @@ function ReferralView({ config, acting, referralId }: { config: ConsoleConfig; a
               </li>
             ))}
           </ol>
+          {timeline.queued.length > 0 && (
+            <>
+              <h3>Queued at {acting}, not yet in the shared record</h3>
+              <QueueTable items={timeline.queued} />
+            </>
+          )}
           <h3>Access log</h3>
           <p className="hint">Every read of this referral is recorded (R8), including this console's own reads.</p>
+          {!access && <p className="hint">Not available offline.</p>}
           {access && (
             <table aria-label="Access log">
               <thead>
@@ -400,7 +421,7 @@ function ReferralView({ config, acting, referralId }: { config: ConsoleConfig; a
   );
 }
 
-function Checks({ checks }: { checks: Timeline["checks"] }) {
+function Checks({ checks }: { checks: NonNullable<Timeline["checks"]> }) {
   return (
     <details className={`badge ${checks.ok ? "badge-ok" : "badge-bad"}`}>
       <summary data-testid="checks-badge">
@@ -434,6 +455,7 @@ function Actions(props: {
     setOpen(null);
     setBusy(false);
   };
+  const openAction = open === null ? undefined : allowed.find((a) => a.type === open);
   if (allowed.length === 0) {
     return <p className="hint">The lifecycle rules allow {props.acting} no action on this referral now.</p>;
   }
@@ -451,9 +473,10 @@ function Actions(props: {
           </button>
         ),
       )}
-      {open && (
+      {/* After an action the allowed set is reloaded: a form for an action no longer allowed is not shown. */}
+      {openAction && (
         <DetailForm
-          action={allowed.find((a) => a.type === open)!}
+          action={openAction}
           reasons={config.reasonCodes[open as "REDIRECT" | "DECLINE" | "CORRECTION"]}
           timeline={props.timeline}
           busy={busy}
@@ -523,5 +546,114 @@ function DetailForm(props: {
         Submit {ACTION_LABELS[action.type]?.toLowerCase()}
       </button>
     </form>
+  );
+}
+
+// 6. Offline toggle and queue panel -------------------------------------------------------------------------------
+
+function useQueue(facility: string, everyMs: number): [QueuePanel | null, () => Promise<void>] {
+  const [panel, setPanel] = useState<QueuePanel | null>(null);
+  const load = useCallback(async () => {
+    try {
+      setPanel(await api.queue(facility));
+    } catch {
+      setPanel(null);
+    }
+  }, [facility]);
+  useEffect(() => {
+    void load();
+    const t = setInterval(() => void load(), everyMs);
+    return () => clearInterval(t);
+  }, [load, everyMs]);
+  return [panel, load];
+}
+
+function NetworkToggle({ facility }: { facility: string }) {
+  const [panel, reload] = useQueue(facility, 1_000);
+  if (!panel) return null;
+  const flip = async () => {
+    await api.setNetwork(facility, !panel.online);
+    await reload();
+  };
+  return (
+    <div className="network">
+      <span className={panel.online ? "net-on" : "net-off"} data-testid="network-state">
+        {panel.online ? "Online" : "Offline"}
+      </span>{" "}
+      <button onClick={() => void flip()}>{panel.online ? "Go offline" : "Go online"}</button>{" "}
+      <a href="#/queue" data-testid="queue-count">
+        {panel.waiting} waiting
+      </a>
+    </div>
+  );
+}
+
+function QueueTable({ items }: { items: QueueItem[] }) {
+  return (
+    <table aria-label="Queue">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Event</th>
+          <th>Referral</th>
+          <th>State</th>
+          <th>Attempts</th>
+          <th>Outcome</th>
+          <th>Recorded</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((q) => (
+          <tr key={q.eventId} data-testid="queue-row" data-state={q.state} data-type={q.type}>
+            <td>{q.seq}</td>
+            <td>{q.type}</td>
+            <td>
+              <a href={`#/referral/${q.referralId}`} title={q.referralId}>
+                {shortId(q.referralId)}
+              </a>
+            </td>
+            <td>
+              <span className={`qstate qstate-${q.state}`}>{q.state}</span>
+            </td>
+            <td>{q.attempts}</td>
+            <td>
+              {q.state === "COMMITTED" && <>index {q.committedIndex}, receipt held</>}
+              {q.state === "REJECTED" && (
+                <span title={q.reasonDetail ?? ""}>
+                  <strong>{q.reasonCode}</strong>: {q.reasonDetail}
+                </span>
+              )}
+              {(q.state === "PENDING" || q.state === "SUBMITTED") && <>waiting{q.transientFailures > 0 ? ` (${q.transientFailures} failed attempts)` : ""}</>}
+            </td>
+            <td>{q.createdAt}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function QueuePage({ config, acting }: { config: ConsoleConfig; acting: string }) {
+  const isFacility = config.identities.find((i) => i.id === acting)?.kind === "FACILITY";
+  const [panel] = useQueue(acting, 1_000);
+  if (!isFacility) return <p>NHIA records no events, so it has no queue. Switch to a facility.</p>;
+  if (!panel) return <p>Loading…</p>;
+  const m = panel.measures;
+  return (
+    <section>
+      <h2>Queue of {acting}</h2>
+      <p className="hint">
+        Every event this facility records is signed here and queued first (R7). While the facility is online the queue
+        drains at once; while it is offline, events wait. On reconnection they are sent in recording order within each
+        referral, and the shared rules decide each one. A rejected event keeps its reason code; it is never dropped and
+        never retried.
+      </p>
+      <p data-testid="queue-summary">
+        {panel.online ? "Online" : "Offline"} · {panel.waiting} waiting · {m.committed} committed · {m.rejected} rejected
+        {m.duplicatesAbsorbed > 0 && <> · {m.duplicatesAbsorbed} duplicates absorbed</>}
+        {m.lastReconnection?.timeToEmptyMs != null && <> · last reconnection: queue empty after {m.lastReconnection.timeToEmptyMs} ms</>}
+      </p>
+      {panel.queue.length === 0 ? <p>Nothing recorded yet.</p> : <QueueTable items={panel.queue} />}
+    </section>
   );
 }

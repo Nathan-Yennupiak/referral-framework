@@ -1,0 +1,28 @@
+{
+  "test": "M4 acceptance: offline client property tests against the baseline",
+  "startedAt": "2026-12-14T11:12:43.184Z",
+  "finishedAt": "2026-12-14T11:14:34.764Z",
+  "runs": 25,
+  "clientConfig": {
+    "backoffInitialMs": 200,
+    "backoffCapMs": 2000,
+    "jitter": 0.2,
+    "failoverAfter": 2,
+    "parallelism": 4,
+    "requestTimeoutMs": 10000
+  },
+  "totals": {
+    "recorded": 295,
+    "committed": 172,
+    "rejected": 123,
+    "crashes": 73,
+    "lostAnswers": 16,
+    "duplicatesAbsorbed": 24,
+    "offlineToggles": 58,
+    "rejectionsByReason": {
+      "NOT_AUTHORISED": 52,
+      "INVALID_TRANSITION": 71
+    }
+  },
+  "result": "all properties held"
+}

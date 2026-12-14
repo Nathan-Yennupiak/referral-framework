@@ -52,14 +52,52 @@ export interface AllowedAction {
   correctable?: string[];
 }
 
+export interface QueueItem {
+  seq: number;
+  eventId: string;
+  referralId: string;
+  type: string;
+  state: "PENDING" | "SUBMITTED" | "COMMITTED" | "REJECTED";
+  reasonCode: string | null;
+  reasonDetail: string | null;
+  committedIndex: number | null;
+  attempts: number;
+  transientFailures: number;
+  createdAt: string;
+  settledAt: string | null;
+}
+
 export interface Timeline {
   referralId: string;
-  servedBy: string | null;
+  /** False when the facility is offline and this is its last copy. */
+  fresh: boolean;
+  online: boolean;
   state: { status: string; fromFacility: string; toFacility: string } | null;
   events: TimelineEntry[];
+  /** This facility's events for the referral that are not committed yet (queued, or rejected). */
+  queued: QueueItem[];
   allowed: AllowedAction[];
-  checks: { ok: boolean; label: string; items: { check: string; ok: boolean; detail: string }[] };
+  checks: { ok: boolean; label: string; items: { check: string; ok: boolean; detail: string }[] } | null;
 }
+
+export interface QueuePanel {
+  facility: string;
+  online: boolean;
+  waiting: number;
+  queue: QueueItem[];
+  measures: {
+    committed: number;
+    rejected: number;
+    rejectionsByReason: Record<string, number>;
+    duplicatesAbsorbed: number;
+    transientFailures: number;
+    failovers: number;
+    lastReconnection: { at: number; queueLength: number; timeToEmptyMs: number | null } | null;
+  };
+}
+
+/** The outcome of recording an event: its queue entry (COMMITTED or REJECTED once settled, else still queued). */
+export type ActResult = QueueItem & { online: boolean };
 
 export interface AccessEntry {
   accessId: string;
@@ -100,13 +138,25 @@ export const api = {
   access: (as: string, referralId: string) =>
     request<{ accessEvents: AccessEntry[] }>("GET", `/api/referrals/${referralId}/access?${q({ as })}`),
   issue: (body: { as: string; to: string; urgency: string; referralReason: string }) =>
-    request<{ referralId: string; eventId: string; index: number }>("POST", "/api/referrals", body),
+    request<ActResult>("POST", "/api/referrals", body),
   act: (referralId: string, body: { as: string; type: string; redirectTo?: string; corrects?: string; reason?: string }) =>
-    request<{ eventId: string; index: number }>("POST", `/api/referrals/${referralId}/actions`, body),
+    request<ActResult>("POST", `/api/referrals/${referralId}/actions`, body),
+  queue: (facility: string) => request<QueuePanel>("GET", `/api/facilities/${facility}/queue`),
+  setNetwork: (facility: string, online: boolean) =>
+    request<{ online: boolean }>("POST", `/api/facilities/${facility}/network`, { online }),
 };
+
+/** One line saying what became of a recorded event. */
+export function outcome(r: { type: string; state: string; committedIndex: number | null; reasonCode: string | null }): string {
+  const label = ACTION_LABELS[r.type] ?? r.type;
+  if (r.state === "COMMITTED") return `${label}: committed at index ${r.committedIndex}.`;
+  if (r.state === "REJECTED") return `${label}: rejected by the shared rules (${r.reasonCode}).`;
+  return `${label}: queued at this facility; it will be sent when the facility is online.`;
+}
 
 /** Button labels for the event types (SPEC.md Section 13). */
 export const ACTION_LABELS: Record<string, string> = {
+  ISSUE: "Issue",
   ACKNOWLEDGE: "Acknowledge",
   REDIRECT: "Redirect",
   DECLINE: "Decline",
