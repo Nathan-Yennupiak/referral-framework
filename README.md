@@ -12,7 +12,8 @@ The specification is [`SPEC.md`](SPEC.md). The current milestone and the rules f
 
 ## Status
 
-Milestone **M4**: the offline facility client (`packages/client`) and the console's offline toggle, on top of the
+Built so far: the Fabric toolchain proof (`packages/prototype`, M5a); the offline facility client (`packages/client`)
+and the console's offline toggle (M4), on top of the
 web console (`packages/console`, `deploy/demo`, M3) and the PostgreSQL baseline (`packages/baseline`, M2). All are
 built on the shared domain model (`packages/common`) and tested with the synthetic workload (`packages/workload`).
 M1 to M4 were approved complete on 14 December 2026. **M5a**, the Fabric toolchain proof (Fabric's test network in
