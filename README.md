@@ -16,8 +16,8 @@ Milestone **M4**: the offline facility client (`packages/client`) and the consol
 web console (`packages/console`, `deploy/demo`, M3) and the PostgreSQL baseline (`packages/baseline`, M2). All are
 built on the shared domain model (`packages/common`) and tested with the synthetic workload (`packages/workload`).
 M1 to M4 were approved complete on 14 December 2026. **M5a**, the Fabric toolchain proof (Fabric's test network in
-BFT mode, a trivial TypeScript chaincode, a Gateway client round trip, memory per container), is built and awaiting
-review: `docs/candidate-notes/M5a.md`.
+BFT mode, a trivial TypeScript chaincode, a Gateway client round trip, memory per container), was approved complete on
+14 December 2026. Next: M5b, the prototype (plan `docs/plans/M5b.md`, awaiting approval).
 
 ## Requirements
 

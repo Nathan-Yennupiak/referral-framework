@@ -11,7 +11,7 @@ never estimated. "Pending" means not yet available; it is filled in by the miles
 | RAM | 16 GB installed (15.7 GiB usable) |
 | Storage | Samsung MZALQ512HALU 512 GB NVMe SSD |
 | Operating system | Windows 11 Pro 10.0.26200, with WSL 2.7.13.0 (kernel 6.18.33.2) |
-| Memory available to Docker | 7.6 GiB + 2 GiB swap (WSL2 default) at M0 and throughout M5a. Proposed for M5b: `memory=10GB`, `swap=0` (M5a candidate notes; F-Q3), pending approval |
+| Memory available to Docker | 7.6 GiB + 2 GiB swap (WSL2 default) at M0 and throughout M5a. Approved for M5b (D-026): `memory=10GB`, `swap=0`, applied at the start of M5b |
 | Power | Mains power; plan for measured runs pending (risk R4 in the M0 plan) |
 
 ## Software versions

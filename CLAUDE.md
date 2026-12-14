@@ -7,10 +7,10 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 
 ## Current milestone
 
-**M5a: the Fabric toolchain proof.** Plan `docs/plans/M5a.md`, approved 14 December 2026 (F-Q1 to F-Q3 as
-recommended, D-024). Built and tested; **awaiting the candidate's review** (`docs/candidate-notes/M5a.md`, questions
-M5a-Q1 to M5a-Q3). Do not start M5b until approved.
-M1, M2, M3 and M4 were approved complete on 14 December 2026. **Never change
+**M5b: the prototype** (five organisations, BFT ordering, chaincode, five gateways, access events). Plan
+`docs/plans/M5b.md` written 14 December 2026; **awaiting the candidate's approval** (questions P-Q1 to P-Q6).
+Write no M5b code until approved. First step once approved: `.wslconfig` `memory=10GB`, `swap=0` (D-026).
+M1 to M5a were approved complete on 14 December 2026. **Never change
 `packages/workload/config/thesis.yaml` without a new decision entry.**
 
 **M0** is still open: the first push to GitHub must show CI green (DECISIONS D-009). Pushed to

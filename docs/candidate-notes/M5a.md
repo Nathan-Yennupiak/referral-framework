@@ -1,6 +1,6 @@
 # Candidate notes: M5a (the Fabric toolchain proof)
 
-Status: complete, awaiting your approval. All three parts of the acceptance criterion are met:
+Status: **approved complete by the candidate on 14 December 2026**, with M5a-Q1 to M5a-Q3 as recommended (DECISIONS D-026). All three parts of the acceptance criterion are met:
 
 - **Submit and query succeed.**
   - Fabric's own test network ran in BFT mode: 4 orderers and 2 peers.

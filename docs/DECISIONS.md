@@ -321,3 +321,12 @@ a reversed decision gets a new entry that refers to the old one.
 - **Documentation:**
   - https://hyperledger-fabric.readthedocs.io/en/latest/operations_service.html (`/logspec`)
   - https://docs.docker.com/reference/cli/docker/container/update/
+
+## D-026 M5a approved; decisions M5a-Q1 to M5a-Q3
+
+- **Date:** 2026-12-14
+- **Decision:** M5a approved complete by the candidate, with the recommendations in `docs/candidate-notes/M5a.md`:
+  - **M5a-Q1:** `.wslconfig` gets `memory=10GB` and `swap=0`, applied at the start of M5b. Applying it runs `wsl --shutdown`, which restarts Docker Desktop and Ubuntu.
+  - **M5a-Q2:** The peers' chaincode **build** containers, which Fabric gives no memory limit, are accepted as a documented exception to "a memory limit on every container" (SPEC.md Section 3). They run only while chaincode is deployed. From M5b on, the sampler checks that none runs during a measured run.
+  - **M5a-Q3:** Container limit rule for M5b: the larger of 1.5 × measured peak and peak + 64 MiB, rounded up to a multiple of 32 MiB. It is re-measured under the capacity ramp and adjusted only with a recorded decision.
+- **Reason:** The measurements in `results/samples/m5a-toolchain-*` (THESIS_VALUES.md, "Fabric toolchain memory").
