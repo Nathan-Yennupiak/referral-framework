@@ -5,6 +5,9 @@
   "description": "Synthetic workload generator and open-loop replayer (SPEC.md Section 14).",
   "license": "Apache-2.0",
   "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
   "bin": {
     "workload": "./src/cli.ts"
   },

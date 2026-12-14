@@ -187,7 +187,8 @@ export const exportManifestSchema = z
   .object({
     exportId: ulidSchema,
     fromIndex: indexSchema,
-    toIndex: indexSchema,
+    /** fromIndex - 1 when the export is empty (a heartbeat, B-Q8); -1 for an empty first export. */
+    toIndex: z.number().int().min(-1),
     count: indexSchema,
     contentHash: z.string().regex(/^[0-9a-f]{64}$/),
     previousExportHash: z.string().regex(/^[0-9a-f]{64}$/).nullable(),
@@ -215,6 +216,7 @@ export const healthResponseSchema = z.object({ status: z.literal("ok") }).strict
 /** Errors other than lifecycle rejections. */
 export const API_ERROR_CODES = [
   ...REJECTION_CODES,
+  "INVALID_REQUEST", // malformed path parameter, query string or body (other than a submitted event)
   "UNAUTHENTICATED", // missing or invalid request signature, or stale timestamp
   "FORBIDDEN", // read rules deny access
   "NOT_FOUND",
@@ -234,6 +236,7 @@ export const HTTP_STATUS: Readonly<Record<ApiErrorCode, number>> = {
   NOT_AUTHORISED: 403,
   BAD_SIGNATURE: 403,
   INVALID_TRANSITION: 409,
+  INVALID_REQUEST: 400,
   UNAUTHENTICATED: 401,
   FORBIDDEN: 403,
   NOT_FOUND: 404,

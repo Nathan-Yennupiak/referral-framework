@@ -1,0 +1,9 @@
+# Override for scenario (E3) and test runs ONLY: enables the fault hooks and gives the service the owner's
+# credentials, which the "alter" hook needs. Never used for performance runs (docs/plans/M2.md Section 5).
+#   docker compose -f deploy/baseline/compose.yaml -f deploy/baseline/compose.faults.yaml up -d --wait
+services:
+  baseline:
+    environment:
+      FAULTS_ENABLED: "true"
+      OWNER_DATABASE_URL: postgres://custodian:${OWNER_DB_PASSWORD:-lab-owner-only}@postgres:5432/referrals
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?ADMIN_TOKEN is required with the fault hooks}

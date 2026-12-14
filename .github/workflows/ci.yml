@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       integration:
-        description: "Also run integration tests (needs Docker stacks; added from M2)"
+        description: "Also run integration tests (Docker stacks: the baseline from M2)"
         type: boolean
         default: false
 
@@ -47,4 +47,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - run: echo "No integration tests yet. They are added with the baseline in M2."
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24.22.1"
+          cache: pnpm
+      - run: docker version && docker compose version
+      - run: pnpm install --frozen-lockfile
+      # Starts and stops the baseline stack (deploy/baseline) several times; includes the 24-simulated-hour
+      # export chain acceptance test, which needs no workload files (it generates the thesis workload).
+      - run: pnpm test:integration

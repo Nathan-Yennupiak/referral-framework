@@ -1,0 +1,23 @@
+{
+  "name": "@referral/baseline",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Baseline: one custodian's service and PostgreSQL database, with signed escrow exports (SPEC.md Section 9).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@referral/common": "workspace:*",
+    "fastify": "5.12.9",
+    "pg": "8.23.1",
+    "ulid": "3.0.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "@referral/workload": "workspace:*"
+  }
+}

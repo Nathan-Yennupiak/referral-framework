@@ -1,0 +1,11 @@
+**/node_modules
+.git
+results
+fabric-samples
+bin
+config
+docs
+analysis
+**/*.log
+.env
+.env.*

@@ -7,8 +7,9 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 
 ## Current milestone
 
-**M2: the baseline.** Plan: `docs/plans/M2.md`, **awaiting the candidate's approval** (questions B-Q1 to B-Q8).
-No M2 code until approved. M1 was approved complete on 14 December 2026. **Never change
+**M2: the baseline.** Plan `docs/plans/M2.md`, approved 14 December 2026 (B-Q1 to B-Q8 as recommended, D-018).
+Built and tested; **awaiting the candidate's review** (`docs/candidate-notes/M2.md`). Do not start M3 until approved.
+M1 was approved complete on 14 December 2026. **Never change
 `packages/workload/config/thesis.yaml` without a new decision entry.**
 
 **M0** is still open: the first push to GitHub must show CI green (DECISIONS D-009).
@@ -54,7 +55,14 @@ node packages/workload/src/cli.ts replay --workload <dir> --target <url> --mode 
 node packages/workload/src/cli.ts rate-check --out results/m1-rate-check/<UTC time>
 ```
 
-Stacks (baseline, prototype, demo) and experiments get one command each as they are built (M2 onwards).
+```sh
+pnpm stack:baseline up -d --wait  # baseline stack (deploy/baseline/README.md); `down` to stop
+pnpm stack:baseline:faults up -d --wait   # with fault hooks (scenario runs only; needs ADMIN_TOKEN)
+pnpm test:integration            # Docker: conformance suite, database, faults, 24-hour export chain
+```
+
+Integration test files are named `*.it.ts`, so `pnpm test` never starts Docker. The prototype, demo and
+experiments get one command each as they are built.
 
 ## Machine notes (Windows 11)
 

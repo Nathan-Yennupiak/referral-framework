@@ -1,0 +1,95 @@
+# Baseline stack (docs/plans/M2.md Section 7). One command:  pnpm stack:baseline up -d --wait   (and: down)
+# Every value is explained in deploy/baseline/README.md. All passwords and keys are synthetic, for the
+# laboratory network only; every host port binds to 127.0.0.1.
+name: referral-baseline
+
+x-node-image: &node-image
+  image: referral-baseline:m2
+  build:
+    context: ../..
+    dockerfile: deploy/baseline/Dockerfile
+
+services:
+  postgres:
+    image: postgres:19.0-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+    environment:
+      POSTGRES_USER: custodian            # the database owner: the custodian
+      POSTGRES_PASSWORD: ${OWNER_DB_PASSWORD:-lab-owner-only}
+      POSTGRES_DB: referrals
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-lab-app-only}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ../../packages/baseline/sql:/schema:ro
+    ports:
+      - "127.0.0.1:${PG_PORT:-55432}:5432"
+    healthcheck:
+      # Over TCP: the image's temporary initdb server listens only on the Unix socket, so a socket check
+      # would report "ready" before initialisation has finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U custodian -d referrals"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 512m                       # provisional (SPEC.md Section 3: final limits in M5a)
+
+  baseline-init:
+    <<: *node-image
+    command: ["node", "packages/baseline/src/init.ts", "/workload/registry.json"]
+    environment:
+      OWNER_DATABASE_URL: postgres://custodian:${OWNER_DB_PASSWORD:-lab-owner-only}@postgres:5432/referrals
+    volumes:
+      - ${WORKLOAD_DIR:-../../results/workloads/thesis-seed-20261214}:/workload:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 256m
+
+  escrow:
+    <<: *node-image
+    command: ["node", "--max-old-space-size=128", "packages/baseline/src/escrow-main.ts"]
+    environment:
+      WORKLOAD_SEED: ${WORKLOAD_SEED:-20261214}
+      ESCROW_DATA_DIR: /data
+      PORT: "8090"
+    volumes:
+      - escrow:/data
+    ports:
+      - "127.0.0.1:${ESCROW_PORT:-8090}:8090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8090/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 192m
+
+  baseline:
+    <<: *node-image
+    command: ["node", "--max-old-space-size=256", "packages/baseline/src/main.ts"]
+    environment:
+      WORKLOAD_SEED: ${WORKLOAD_SEED:-20261214}
+      DATABASE_URL: postgres://referral_app:${APP_DB_PASSWORD:-lab-app-only}@postgres:5432/referrals
+      ESCROW_URL: http://escrow:8090
+      EXPORT_MODE: ${EXPORT_MODE:-interval}
+      EXPORT_INTERVAL_MINUTES: ${EXPORT_INTERVAL_MINUTES:-60}
+      ACCESS_LOGGING: ${ACCESS_LOGGING:-on}
+      FAULTS_ENABLED: "false"
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:${BASELINE_PORT:-8080}:8080"
+    depends_on:
+      baseline-init:
+        condition: service_completed_successfully
+      escrow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    mem_limit: 384m
+
+volumes:
+  pgdata:
+  escrow:

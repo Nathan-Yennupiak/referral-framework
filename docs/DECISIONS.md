@@ -166,3 +166,48 @@ a reversed decision gets a new entry that refers to the old one.
   The status was set to `APPROVED` **before** any reference load was computed from them.
 - **Anchor definition:** The candidate did not choose on M1-Q7, so the anchor stays `NAMED`, as approved under M1-Q2 (referrals whose `ISSUE` or `REDIRECT` names the teaching hospital). Loads were computed for `NAMED` only. Computing the `ARRIVED` alternative too, then choosing between them, would allow choosing by result.
 - **Seed for the thesis workload:** 20261214, fixed before generation and never re-drawn.
+
+## D-018 Baseline design decisions B-Q1 to B-Q8 (M2 plan approved)
+
+- **Date:** 2026-12-14
+- **Decision:** As recommended in `docs/plans/M2.md` Section 10:
+  - **B-Q1:** PostgreSQL 19.0.
+  - **B-Q2:** the application role gets UPDATE on `referral_state` only (a derived, recomputable cache). Events, access events, the audit log and exports stay insert-only.
+  - **B-Q3:** a gapless global index.
+  - **B-Q4:** `GET /v1/history` is for readers (NHIA) only, with one access event per referral returned.
+  - **B-Q5:** baseline access events are written in the read's own transaction.
+  - **B-Q6:** the escrow store checks each deposit's signature and chain link, without countersigning.
+  - **B-Q7:** `refuse` can reject (`503 UNAVAILABLE`) or ignore.
+  - **B-Q8:** empty exports are written as heartbeats.
+- **Implementation note (B-Q3):** The gapless index is taken under a transaction-scoped advisory lock (`pg_advisory_xact_lock`) as `max(idx) + 1`, not from a one-row counter table. The effect is the same: indexes are contiguous and commit in index order, because the lock is held until commit. It needs no UPDATE privilege beyond B-Q2. The lock covers only the final insert, after signature checking, so that slow cryptography does not happen inside the global critical section. Access events use a second advisory lock in the same way.
+
+## D-019 Baseline implementation details (M2)
+
+- **Date:** 2026-12-14
+- **Decision:** Details that the M2 plan left open, settled while building. None changes a requirement, an experiment or a prediction.
+  - **Shared API addition: `INVALID_REQUEST` (400).** This is for a malformed path parameter, query string or admin body. The API had no code for these; reusing `INVALID_EVENT` would have mislabelled them. It is added to `common/src/api.ts`, so the gateways return the same code.
+  - **Success status.** `POST /v1/events` answers 200 both for a new commit and for an identical resubmission, which is distinguished by `duplicate: true`. Both systems will use 200.
+  - **Who may submit.** The request signer must be registered, but may differ from the event's signer: a relay, such as the offline client's sync (R7), may submit on a facility's behalf. The event's own signature decides authority (C2).
+  - **Not found versus forbidden.** `GET /v1/events/{id}` answers 404 for an unknown event and 403 for an event the caller may not read. This reveals that an event id exists, but nothing about its content. The gateways must do the same, and the conformance suite checks it.
+  - **Reads that record access events (R8)** are `GET /v1/events/{id}`, `GET /v1/referrals/{id}/events` and `GET /v1/history` (one per referral, B-Q4), as plan Section 4 lists. These reads do not record one: the inbox listing (`GET /v1/referrals?…`, which returns summaries without event content), the access log itself, the checkpoint and the export list.
+  - **`GET /v1/history` page size:** default 100, maximum 1,000 (`CONFIG`). `next` is the index at which the next page starts, or `null`.
+  - **Export content format.** NDJSON: a header line `{exportId, fromIndex, toIndex, fromAccessIndex, toAccessIndex}`, then the events, then the access events. Stored text is embedded byte for byte. `count` is the number of events. The access-event range is in the content header, which the manifest's `contentHash` covers. See `packages/baseline/src/export-format.ts`.
+  - **Simulated time for the 24-hour test.** `EXPORT_MODE=manual` replaces the 60-minute timer with `POST /admin/export {at}`, which needs the admin token. The manifest's `createdAt` is then the simulated hour boundary. Performance runs use `EXPORT_MODE=interval`, which has no such route.
+  - **Escrow checks (B-Q6) in full:**
+    - the manifest schema and its baseline signature;
+    - `previousExportHash` links to the last accepted manifest;
+    - `fromIndex` continues the last `toIndex`;
+    - the content's SHA-256 matches `contentHash`.
+
+    The escrow store never overwrites an `exportId`, and accepts an identical re-deposit as a no-op. It does **not** check that an export's content covers its whole index range. That is the chain check's job, which belongs to the verifier and the scenario runner. A selective export therefore deposits successfully and is caught by the chain check (tested). Whether the escrow holder should also check coverage changes what E3(b) can detect, so it is raised for the M6 plan, not decided here.
+  - **Fault hooks.**
+    - `/admin/*` is exempt from `stop`, so a scenario can `clear` it.
+    - `refuse` matches the request's `x-signer` header.
+    - `alter modify` overwrites top-level fields of the stored event text, as the owner.
+    - `alter delete` deletes the row, as the owner. Neither touches `referral_state`, `audit_log` or any other table: a custodian editing directly, nothing more.
+    - The owner's credentials reach the service only through `deploy/baseline/compose.faults.yaml`.
+  - **Registry loading.** A one-shot `baseline-init` container loads `registry.json` as the owner. The application role can only read the registry.
+  - **Health check.** PostgreSQL's health check uses TCP (`pg_isready -h 127.0.0.1`). The image's temporary initialisation server listens only on the Unix socket, so a socket check reported "healthy" too early: the init container then connected during initialisation and failed (observed once in testing).
+  - **Conformance target.** `ConformanceTarget` now also carries the deployed registry, its seed and the serving keys. The suite derives every identity's key from the seed (D-013) and needs no other setup.
+- **Alternatives:** A generic `BAD_REQUEST` code (rejected: `INVALID_REQUEST` matches the existing naming). Recording access events for inbox listings (rejected: summaries carry no event content, and plan Section 4 lists the reads that are recorded).
+- **Reason:** These keep the two systems' API identical and each check where it belongs. Each is visible to the candidate before E1–E3 are defined.

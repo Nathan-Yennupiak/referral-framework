@@ -1,0 +1,27 @@
+{
+  "schema": "m2-export-chain/v1",
+  "workload": {
+    "config": "packages/workload/config/thesis.yaml",
+    "seed": 20261214,
+    "simulatedHours": 24,
+    "eventsInFirstDay": 240
+  },
+  "submitted": 240,
+  "nhiaReads": 197,
+  "committedEvents": 240,
+  "accessEvents": 197,
+  "exports": 24,
+  "eventsCovered": 240,
+  "accessCovered": 197,
+  "ok": true,
+  "problems": [],
+  "escrowSignatureVerified": true,
+  "emptyExports": 0,
+  "peakMemoryMiB": {
+    "rf-it-export24h-baseline-1": 57.25,
+    "rf-it-export24h-postgres-1": 63.86,
+    "rf-it-export24h-escrow-1": 40.54
+  },
+  "memoryNote": "Peak of `docker stats --no-stream` samples (about one every 2 s) during this test; provisional limits: postgres 512m, baseline 384m, escrow 192m.",
+  "wallClockSeconds": 12.337
+}

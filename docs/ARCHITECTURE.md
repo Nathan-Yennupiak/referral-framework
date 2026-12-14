@@ -124,3 +124,44 @@ against a pinned checksum.
 Replay is **open-loop**: each event is sent at its scheduled time whether or not earlier requests have
 answered, so a slow system cannot reduce its own load. Events of one referral are kept at least 10 seconds
 apart in the schedule (M1-Q5), and never reordered.
+
+## 7. The baseline (M2)
+
+The baseline is what a careful procurement would build without a blockchain (SPEC.md Section 9). It is built to be as strong as one custodian allows, so that the comparison is fair. Deployment and settings: `deploy/baseline/README.md`.
+
+```
+ facilities / replayer / NHIA                       MINISTRY (second party)
+        | shared API v1, signed requests                  ^
+        v                                                 | signed export every 60 min (checked on deposit)
+ +------------------+     +---------------------+   +-----+----------------+
+ | baseline service | --> | PostgreSQL 19.0     |   | escrow store          |
+ | (Fastify)        |     | owner = custodian   |   | own container, volume |
+ +------------------+     +---------------------+   +-----------------------+
+```
+
+- **One set of rules.** The service calls `decide(...)` from `common/` inside one database transaction per event:
+  1. lock the referral's row;
+  2. look for the same `eventId` (idempotency);
+  3. decide;
+  4. take the next **gapless** index under a lock held until commit;
+  5. store the event **as the exact canonical text that was signed**;
+  6. update the referral's state;
+  7. sign a receipt.
+
+  Fifty competing submissions to one referral give exactly one accepted transition (tested).
+- **Insert-only for the application.** The service connects as `referral_app`, which may only insert and read. The one exception is the derived state table (B-Q2). Triggers reject its updates and deletions.
+- **The owner can still change anything.** The custodian owns the database. Its direct edits pass the triggers and do not appear in the audit log. This is the weakness E3 measures (tested in `database.it.ts`).
+- **Every read is recorded (R8).** A read of a referral writes a signed access event in the same transaction. The access event never contains event content.
+- **Escrow exports.** Every hour the service writes everything new since the last export into a content file, then signs a manifest of that file. Each manifest carries the hash of the previous one, forming a **hash chain**, and is deposited with the MINISTRY escrow store. The escrow store refuses a deposit with a bad signature, a broken chain link or a wrong content hash.
+- **The chain check.** `packages/baseline/src/export-format.ts` checks:
+  - every signature and every link;
+  - contiguous index ranges;
+  - every committed event and access event in exactly one export, unchanged;
+  - byte-identical escrow copies.
+
+  It is the first half of the verifier (SPEC.md Section 12).
+- **Fault hooks** (stop, alter, refuse, selective export) exist only in scenario runs (`compose.faults.yaml`).
+
+The **conformance suite** (`common/src/conformance/suite.ts`) exercises the shared API with 25 cases, using
+only the shared client and schemas. The baseline passes it. Each prototype gateway must pass the same suite,
+unchanged.

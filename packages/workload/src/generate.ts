@@ -5,8 +5,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   canonicalJson,
+  deriveKey,
   publicKeyOf,
-  sha256Bytes,
   sha256Hex,
   signEvent,
   toBase64Url,
@@ -27,10 +27,8 @@ import { Rng } from "./rng.ts";
 export const NHIA_READER_ID = "NHIA-01";
 const MS_PER_YEAR = 365 * 24 * 3600 * 1000;
 
-/** Synthetic Ed25519 private key of a registry entry, derived from the workload seed. */
-export function deriveKey(seed: number, id: string): Uint8Array {
-  return sha256Bytes(utf8ToBytes(`referral-framework/workload-key/v1|seed=${seed}|id=${id}`));
-}
+/** Synthetic keys are derived in common/ (DECISIONS D-013); re-exported for existing callers. */
+export { deriveKey };
 
 export function buildRegistryFile(region: Region, seed: number): RegistryFile {
   const entries: RegistryEntry[] = region.facilities.map((f) => ({

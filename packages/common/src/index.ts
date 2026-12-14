@@ -10,3 +10,6 @@ export * from "./event.ts";
 export * from "./lifecycle.ts";
 export * from "./read-rules.ts";
 export * from "./api.ts";
+export * from "./keys.ts";
+export * from "./attestations.ts";
+export * from "./client.ts";
