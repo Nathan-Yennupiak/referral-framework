@@ -1,0 +1,463 @@
+{
+  "run": "A",
+  "startedUtc": "2026-12-14T14:05:08.091Z",
+  "outDir": "D:\\DEVELOPMENT\\Blockchain\\referral-framework\\results\\m5a-toolchain-a-20261214T140508Z",
+  "freeGiBBefore": 29.26,
+  "host": {
+    "node": "v24.22.1",
+    "dockerServer": "29.9.2",
+    "dockerMemTotalBytes": 8170115072,
+    "dockerCpus": 8,
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "swapLimitSupport": true
+  },
+  "limitsProposedMiB": null,
+  "containersAfterDeploy": [
+    {
+      "id": "74c855e3ae1ded28c393c88f0e5918ea1e9fe24bf931caff2be552be14f0efd8",
+      "name": "charming_mendeleev",
+      "role": "chaincode-build",
+      "image": "sha256:1c3de2afa586254faae35e46659f442bf1bca8dacb9608c9b3e709823eda956f",
+      "imageId": "sha256:1c3de2afa586254faae35e46659f442bf1bca8dacb9608c9b3e709823eda956f",
+      "repoDigests": [],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "created",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "56b6ace5d83b72c50b396d3bea0bd00c0c39c55815977e2555e61209f4be457a",
+      "name": "competent_bose",
+      "role": "chaincode-build",
+      "image": "sha256:08ea5bc2afddd860ada76a31e8a89965e607a1f79973b1a1fbf525053e9d5cfa",
+      "imageId": "sha256:08ea5bc2afddd860ada76a31e8a89965e607a1f79973b1a1fbf525053e9d5cfa",
+      "repoDigests": [],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "created",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "07ddbb2728aa714b16f111166e0b28a2bb09cbd18af24a26882d33f4f07898dc",
+      "name": "dev-peer0.org1.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb",
+      "role": "chaincode",
+      "image": "dev-peer0.org1.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb-063f4b89d0d22de23ef316d97369ca819e88a89c907c3908a50584a7b9fe5566",
+      "imageId": "sha256:352c059f1b2591f0280b87a472deb3cc2a0bdd3c778476d1f1f830fedc735292",
+      "repoDigests": [
+        "dev-peer0.org1.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb-063f4b89d0d22de23ef316d97369ca819e88a89c907c3908a50584a7b9fe5566@sha256:352c059f1b2591f0280b87a472deb3cc2a0bdd3c778476d1f1f830fedc735292"
+      ],
+      "memoryLimitBytes": 2147483648,
+      "memorySwapBytes": 4294967296,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "af919bdace2d2c2c65b508179666db89e1df0efb987419a603275dc68b66b62c",
+      "name": "dev-peer0.org2.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb",
+      "role": "chaincode",
+      "image": "dev-peer0.org2.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb-95890c66e4b109614ac75ee960f3fcf33e152b1fac6ededd72d1ace1c628ebdf",
+      "imageId": "sha256:ff4d11c6057b593fcf6ec98a590da751f58e345d7af95312fecce7bae1c2232a",
+      "repoDigests": [
+        "dev-peer0.org2.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb-95890c66e4b109614ac75ee960f3fcf33e152b1fac6ededd72d1ace1c628ebdf@sha256:ff4d11c6057b593fcf6ec98a590da751f58e345d7af95312fecce7bae1c2232a"
+      ],
+      "memoryLimitBytes": 2147483648,
+      "memorySwapBytes": 4294967296,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "43fef22888f4d5b87545608230973523641082c999c73249fa417f0350c947a0",
+      "name": "orderer.example.com",
+      "role": "orderer",
+      "image": "hyperledger/fabric-orderer:latest",
+      "imageId": "sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+      "repoDigests": [
+        "hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+        "ghcr.io/hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "471b545d78ae0e6eb8f839e44bd6d64941a3e32505368a1eff7990b74d418ff5",
+      "name": "orderer2.example.com",
+      "role": "orderer",
+      "image": "hyperledger/fabric-orderer:latest",
+      "imageId": "sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+      "repoDigests": [
+        "hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+        "ghcr.io/hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "9a02bef7d86836371ae0c29acb49527cbec741ecf5617e41b2cd91dd01c57475",
+      "name": "orderer3.example.com",
+      "role": "orderer",
+      "image": "hyperledger/fabric-orderer:latest",
+      "imageId": "sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+      "repoDigests": [
+        "hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+        "ghcr.io/hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "4edfa21778de33a08a6f3bb94cc8764cf84a39593645887121c7ec3484817736",
+      "name": "orderer4.example.com",
+      "role": "orderer",
+      "image": "hyperledger/fabric-orderer:latest",
+      "imageId": "sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+      "repoDigests": [
+        "hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+        "ghcr.io/hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "1c35aa03558799be587d9351b619cda4d5a81424c4530c93a0ef5988aa11054a",
+      "name": "peer0.org1.example.com",
+      "role": "peer",
+      "image": "hyperledger/fabric-peer:latest",
+      "imageId": "sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3",
+      "repoDigests": [
+        "hyperledger/fabric-peer@sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3",
+        "ghcr.io/hyperledger/fabric-peer@sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "cfd90c56376171b331cea6ad369d360df150668d0eee1ddbf698d0928079380a",
+      "name": "peer0.org2.example.com",
+      "role": "peer",
+      "image": "hyperledger/fabric-peer:latest",
+      "imageId": "sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3",
+      "repoDigests": [
+        "hyperledger/fabric-peer@sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3",
+        "ghcr.io/hyperledger/fabric-peer@sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "af95401715223c191e89ac29e6b4d1163aea5723ba036a023fb4ed481b2066fa",
+      "name": "vigorous_heyrovsky",
+      "role": "chaincode-build",
+      "image": "sha256:0cabf2fa4ca5f829a6d278cb02a8d7aac806634df74d8a14056b48fb92946a57",
+      "imageId": "sha256:0cabf2fa4ca5f829a6d278cb02a8d7aac806634df74d8a14056b48fb92946a57",
+      "repoDigests": [],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "created",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "cad083c1a86d7c4c38e2a08eb927576a22f5e2d3b6cd8d2258a79072d387e1f3",
+      "name": "wonderful_feynman",
+      "role": "chaincode-build",
+      "image": "sha256:7e954cc74d57c4c7dd9b5b86d6b0320517202f32fafaf4edbd1fd8fb2b8c0c2b",
+      "imageId": "sha256:7e954cc74d57c4c7dd9b5b86d6b0320517202f32fafaf4edbd1fd8fb2b8c0c2b",
+      "repoDigests": [],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "created",
+      "oomKilled": false,
+      "restartCount": 0
+    }
+  ],
+  "roundTrip": {
+    "passed": true,
+    "failures": [],
+    "key": "m5a-20261214T140508Z",
+    "whoamiOrg1": {
+      "ok": true,
+      "value": "Org1MSP",
+      "ms": 70.72600000002421
+    },
+    "whoamiOrg2": {
+      "ok": true,
+      "value": "Org2MSP",
+      "ms": 25.44000000000233
+    },
+    "submit": {
+      "ok": true,
+      "txId": "b1a46878c742a8c2967195f31cbffa50e7349c51da5df6630856a74c73453f20",
+      "blockNumber": "6",
+      "status": 0,
+      "ms": 198.26269999999204
+    },
+    "getOrg1": {
+      "ok": true,
+      "value": "hello-15096-1797257108091",
+      "ms": 9.551000000006752
+    },
+    "getOrg2": {
+      "ok": true,
+      "value": "hello-15096-1797257108091",
+      "ms": 8.780299999983981,
+      "attempts": 1
+    },
+    "getMissing": {
+      "ok": false,
+      "ms": 9.716099999990547,
+      "error": "GatewayError: 2 UNKNOWN: evaluate call to endorser returned error: chaincode response 500, no value for key m5a-20261214T140508Z-never-written | [peer0.org1.example.com:7051] chaincode response 500, no value for key m5a-20261214T140508Z-never-written"
+    }
+  },
+  "load": {
+    "ratePerSecond": 10,
+    "seconds": 180,
+    "scheduled": 1800,
+    "committed": 1800,
+    "failed": 0,
+    "maxInFlight": 15,
+    "wallMs": 180089.35559999998,
+    "errors": {}
+  },
+  "ordererCheck": {
+    "oneDown": {
+      "ok": true,
+      "txId": "0b22e1e482828c1a961161b3ade2f41bb380325a63de44908275fea0037d558c",
+      "blockNumber": "1618",
+      "status": 0,
+      "ms": 160.46279999997932
+    },
+    "twoDown": {
+      "ok": false,
+      "ms": 36.68260000000009,
+      "error": "SubmitError: 14 UNAVAILABLE: insufficient number of orderers could successfully process transaction to satisfy quorum requirement | [orderer3.example.com:7056] rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp: lookup orderer3.example.com on 127.0.0.11:53: no such host\" | [orderer4.example.com:7058] rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp: lookup orderer4.example.com on 127.0.0.11:53: no such host\""
+    },
+    "recovered": {
+      "ok": true,
+      "txId": "765a5867e931bd81f3cca1f686b252e3059c5dba63aed2aae4f28979686e2436",
+      "blockNumber": "1619",
+      "status": 0,
+      "ms": 20838.0429,
+      "attempts": 2
+    },
+    "twoDownKeyAfterRecovery": {
+      "ok": true,
+      "value": "x",
+      "ms": 25.52770000003511
+    },
+    "asExpected": true
+  },
+  "containersAtEnd": [
+    {
+      "id": "74c855e3ae1ded28c393c88f0e5918ea1e9fe24bf931caff2be552be14f0efd8",
+      "name": "charming_mendeleev",
+      "role": "chaincode-build",
+      "image": "sha256:1c3de2afa586254faae35e46659f442bf1bca8dacb9608c9b3e709823eda956f",
+      "imageId": "sha256:1c3de2afa586254faae35e46659f442bf1bca8dacb9608c9b3e709823eda956f",
+      "repoDigests": [],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "created",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "56b6ace5d83b72c50b396d3bea0bd00c0c39c55815977e2555e61209f4be457a",
+      "name": "competent_bose",
+      "role": "chaincode-build",
+      "image": "sha256:08ea5bc2afddd860ada76a31e8a89965e607a1f79973b1a1fbf525053e9d5cfa",
+      "imageId": "sha256:08ea5bc2afddd860ada76a31e8a89965e607a1f79973b1a1fbf525053e9d5cfa",
+      "repoDigests": [],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "created",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "07ddbb2728aa714b16f111166e0b28a2bb09cbd18af24a26882d33f4f07898dc",
+      "name": "dev-peer0.org1.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb",
+      "role": "chaincode",
+      "image": "dev-peer0.org1.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb-063f4b89d0d22de23ef316d97369ca819e88a89c907c3908a50584a7b9fe5566",
+      "imageId": "sha256:352c059f1b2591f0280b87a472deb3cc2a0bdd3c778476d1f1f830fedc735292",
+      "repoDigests": [
+        "dev-peer0.org1.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb-063f4b89d0d22de23ef316d97369ca819e88a89c907c3908a50584a7b9fe5566@sha256:352c059f1b2591f0280b87a472deb3cc2a0bdd3c778476d1f1f830fedc735292"
+      ],
+      "memoryLimitBytes": 2147483648,
+      "memorySwapBytes": 4294967296,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "af919bdace2d2c2c65b508179666db89e1df0efb987419a603275dc68b66b62c",
+      "name": "dev-peer0.org2.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb",
+      "role": "chaincode",
+      "image": "dev-peer0.org2.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb-95890c66e4b109614ac75ee960f3fcf33e152b1fac6ededd72d1ace1c628ebdf",
+      "imageId": "sha256:ff4d11c6057b593fcf6ec98a590da751f58e345d7af95312fecce7bae1c2232a",
+      "repoDigests": [
+        "dev-peer0.org2.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb-95890c66e4b109614ac75ee960f3fcf33e152b1fac6ededd72d1ace1c628ebdf@sha256:ff4d11c6057b593fcf6ec98a590da751f58e345d7af95312fecce7bae1c2232a"
+      ],
+      "memoryLimitBytes": 2147483648,
+      "memorySwapBytes": 4294967296,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "43fef22888f4d5b87545608230973523641082c999c73249fa417f0350c947a0",
+      "name": "orderer.example.com",
+      "role": "orderer",
+      "image": "hyperledger/fabric-orderer:latest",
+      "imageId": "sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+      "repoDigests": [
+        "hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+        "ghcr.io/hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "471b545d78ae0e6eb8f839e44bd6d64941a3e32505368a1eff7990b74d418ff5",
+      "name": "orderer2.example.com",
+      "role": "orderer",
+      "image": "hyperledger/fabric-orderer:latest",
+      "imageId": "sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+      "repoDigests": [
+        "hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+        "ghcr.io/hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "9a02bef7d86836371ae0c29acb49527cbec741ecf5617e41b2cd91dd01c57475",
+      "name": "orderer3.example.com",
+      "role": "orderer",
+      "image": "hyperledger/fabric-orderer:latest",
+      "imageId": "sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+      "repoDigests": [
+        "hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+        "ghcr.io/hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "4edfa21778de33a08a6f3bb94cc8764cf84a39593645887121c7ec3484817736",
+      "name": "orderer4.example.com",
+      "role": "orderer",
+      "image": "hyperledger/fabric-orderer:latest",
+      "imageId": "sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+      "repoDigests": [
+        "hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7",
+        "ghcr.io/hyperledger/fabric-orderer@sha256:9d15017ba215b186a1401079e9aa68723e2d993fd366c4f2b0c8381b008fe2f7"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "1c35aa03558799be587d9351b619cda4d5a81424c4530c93a0ef5988aa11054a",
+      "name": "peer0.org1.example.com",
+      "role": "peer",
+      "image": "hyperledger/fabric-peer:latest",
+      "imageId": "sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3",
+      "repoDigests": [
+        "hyperledger/fabric-peer@sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3",
+        "ghcr.io/hyperledger/fabric-peer@sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "cfd90c56376171b331cea6ad369d360df150668d0eee1ddbf698d0928079380a",
+      "name": "peer0.org2.example.com",
+      "role": "peer",
+      "image": "hyperledger/fabric-peer:latest",
+      "imageId": "sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3",
+      "repoDigests": [
+        "hyperledger/fabric-peer@sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3",
+        "ghcr.io/hyperledger/fabric-peer@sha256:db65e6f6698e251c92041935598f539cbab35d7624e433c9637c073e68cdd2e3"
+      ],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "running",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "af95401715223c191e89ac29e6b4d1163aea5723ba036a023fb4ed481b2066fa",
+      "name": "vigorous_heyrovsky",
+      "role": "chaincode-build",
+      "image": "sha256:0cabf2fa4ca5f829a6d278cb02a8d7aac806634df74d8a14056b48fb92946a57",
+      "imageId": "sha256:0cabf2fa4ca5f829a6d278cb02a8d7aac806634df74d8a14056b48fb92946a57",
+      "repoDigests": [],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "created",
+      "oomKilled": false,
+      "restartCount": 0
+    },
+    {
+      "id": "cad083c1a86d7c4c38e2a08eb927576a22f5e2d3b6cd8d2258a79072d387e1f3",
+      "name": "wonderful_feynman",
+      "role": "chaincode-build",
+      "image": "sha256:7e954cc74d57c4c7dd9b5b86d6b0320517202f32fafaf4edbd1fd8fb2b8c0c2b",
+      "imageId": "sha256:7e954cc74d57c4c7dd9b5b86d6b0320517202f32fafaf4edbd1fd8fb2b8c0c2b",
+      "repoDigests": [],
+      "memoryLimitBytes": 0,
+      "memorySwapBytes": 0,
+      "state": "created",
+      "oomKilled": false,
+      "restartCount": 0
+    }
+  ],
+  "samples": 7565,
+  "samplerErrors": [],
+  "chaincodeBuildContainersRemoved": [
+    "charming_mendeleev",
+    "competent_bose",
+    "vigorous_heyrovsky",
+    "wonderful_feynman"
+  ],
+  "freeGiBAfter": 29,
+  "finishedUtc": "2026-12-14T14:14:06.796Z",
+  "gitCommit": "724da7ee5ada0a34dc592dc2c3d03b761eab4ecf",
+  "gitDirty": false
+}

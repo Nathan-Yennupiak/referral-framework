@@ -11,7 +11,7 @@ never estimated. "Pending" means not yet available; it is filled in by the miles
 | RAM | 16 GB installed (15.7 GiB usable) |
 | Storage | Samsung MZALQ512HALU 512 GB NVMe SSD |
 | Operating system | Windows 11 Pro 10.0.26200, with WSL 2.7.13.0 (kernel 6.18.33.2) |
-| Memory available to Docker | 7.6 GiB + 2 GiB swap (WSL2 default) at M0. Pending: final explicit `.wslconfig` value set in M5a |
+| Memory available to Docker | 7.6 GiB + 2 GiB swap (WSL2 default) at M0 and throughout M5a. Proposed for M5b: `memory=10GB`, `swap=0` (M5a candidate notes; F-Q3), pending approval |
 | Power | Mains power; plan for measured runs pending (risk R4 in the M0 plan) |
 
 ## Software versions
@@ -20,7 +20,7 @@ See `VERSIONS.md`. The final versions used in the experiments are copied here in
 
 | Item | Value |
 | --- | --- |
-| Hyperledger Fabric | Pending (proposed 3.1.5) |
+| Hyperledger Fabric | 3.1.5 (peer and orderer images by digest in `VERSIONS.md`; first used in M5a) |
 | PostgreSQL | Pending (M2) |
 | Node.js | 24.22.1 (host); 22.12.0 (chaincode runtime, inside fabric-nodeenv:2.5.8) |
 | Docker / Docker Compose | Docker Engine 29.9.2 (Docker Desktop 4.96.1) / Compose v5.6.0 |
@@ -46,12 +46,39 @@ the teaching hospital).
 | Simulation cross-check (this file vs exact) | anchor fraction 0.0383 vs 0.0413; events per referral 3.768 vs 3.780 |
 | Bailey et al. (2019) check (district onward share) | 0.228 in the model (157 originated / 689 received) vs 0.09 published; different denominators (M1-Q3) |
 
+## Fabric toolchain memory (M5a, measured 14 December 2026)
+
+These numbers are from **fabric-samples' test network**, not from our prototype. They size the containers for M5b
+and are not a thesis result.
+
+- **Setup:** 4 BFT orderers, 2 peers, LevelDB, and the trivial `hello` chaincode.
+- **Phases:** 2 minutes idle; the chaincode deploy; 3 minutes of load at 10 submits/s (1,800 submits, all committed); 2 minutes idle; the orderer check.
+- **Sampling:** `docker stats` about once a second.
+- **Processing:** `python analysis/m5a_memory.py <run>`.
+- **Raw data:** `results/samples/m5a-toolchain-a-20261214T140508Z` (Run A: unmodified, no limits, default logging) and `results/samples/m5a-toolchain-b-20261214T141519Z` (Run B: the proposed limits applied, logging at WARNING).
+
+| Container (kind) | Peak, Run A (MiB) | Peak, Run B (MiB) | Proposed limit (MiB) |
+| --- | --- | --- | --- |
+| peer (peer0.org1 / peer0.org2) | 156.5 / 160.8 | 163.0 / 163.6 | 256 |
+| orderer (1 / 2 / 3 / 4) | 44.73 / 45.18 / 42.98 / 43.55 | 45.2 / 44.44 / 45.14 / 43.75 | 128 |
+| chaincode, run by each peer (org1 / org2) | 80.81 / 80.8 | 77.23 / 76.76 | 160 (the test network's own setting is 2048) |
+| chaincode build containers (deploy only; Fabric gives no setting to limit them) | 98.54 | 98.94 | not settable (rule would give 192) |
+
+- **Rule (`CONFIG`):** the larger of 1.5 × peak and peak + 64 MiB, rounded up to a multiple of 32 MiB, from Run A's peaks.
+- **Run B result:** it ran inside these limits with no container OOM-killed.
+
+**Projection to M5b's design** (`projection.json`, a projection, not a measurement): 5 peers, 4 orderers and 5 chaincode containers.
+
+- **Peaks:** 1,388.8 MiB from Run A; 1,385.0 MiB from Run B.
+- **Proposed limits:** 2,592 MiB.
+- **Left out:** the five gateways, which M5a does not measure. M5b measures the real total under the capacity ramp.
+
 ## Pending values
 
 | Value | Filled in by |
 | --- | --- |
-| Memory limit set on each container | M5a (proposed from measurements), M5b |
-| Peak memory per container; total prototype memory under the capacity ramp | M5a, M5b |
+| Memory limit set on each container (final) | M5b (M5a's proposals are above) |
+| Peak memory per container in the prototype; total prototype memory under the capacity ramp | M5b |
 | Ramp step size and step duration | M6 |
 | Whether any run was discarded for swapping | M7 |
 | Pilot-run problems and changes made | M7 |

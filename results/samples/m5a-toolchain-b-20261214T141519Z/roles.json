@@ -1,0 +1,17 @@
+{
+  "dev-peer0.org1.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb": "chaincode",
+  "dev-peer0.org2.example.com-hello_1.0-b43524145dd5d3cd7429d15f95eed1ed8d1395701268d738971b0448cba835bb": "chaincode",
+  "epic_greider": "chaincode-build",
+  "flamboyant_sutherland": "chaincode-build",
+  "focused_lalande": "chaincode-build",
+  "orderer.example.com": "orderer",
+  "orderer2.example.com": "orderer",
+  "orderer3.example.com": "orderer",
+  "orderer4.example.com": "orderer",
+  "peer0.org1.example.com": "peer",
+  "peer0.org2.example.com": "peer",
+  "wonderful_jemison": "chaincode-build",
+  "thirsty_neumann": "gone",
+  "objective_bell": "chaincode-build",
+  "trusting_gagarin": "chaincode-build"
+}

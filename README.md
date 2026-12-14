@@ -15,8 +15,9 @@ The specification is [`SPEC.md`](SPEC.md). The current milestone and the rules f
 Milestone **M4**: the offline facility client (`packages/client`) and the console's offline toggle, on top of the
 web console (`packages/console`, `deploy/demo`, M3) and the PostgreSQL baseline (`packages/baseline`, M2). All are
 built on the shared domain model (`packages/common`) and tested with the synthetic workload (`packages/workload`).
-M1 to M4 were approved complete on 14 December 2026. Next: M5a, the Fabric toolchain proof
-(plan `docs/plans/M5a.md`, awaiting approval).
+M1 to M4 were approved complete on 14 December 2026. **M5a**, the Fabric toolchain proof (Fabric's test network in
+BFT mode, a trivial TypeScript chaincode, a Gateway client round trip, memory per container), is built and awaiting
+review: `docs/candidate-notes/M5a.md`.
 
 ## Requirements
 
@@ -47,6 +48,13 @@ pnpm stack:demo down
 # console in a browser, offline client properties against the baseline, a SIGKILL mid-delivery. The browser test needs headless Chromium once:
 pnpm --filter @referral/console exec playwright install --only-shell chromium
 pnpm test:integration
+
+# Fabric toolchain proof (M5a). On Windows, Fabric's tools run in Ubuntu 24.04 under WSL with Docker Desktop's
+# WSL integration switched on for it (see docs/ARCHITECTURE.md Section 10.3); on Linux, directly.
+pnpm fabric:setup                         # once: fabric-samples, Fabric 3.1.5 binaries and images, all pinned
+pnpm toolchain:m5a                        # test network in BFT mode, chaincode, Gateway round trip, memory (~9 min)
+pnpm analysis:m5a results/m5a-toolchain-a-<time>   # peak memory per container, proposed limits
+pnpm test:analysis
 ```
 
 There is one command per stack (baseline, prototype, demo) and per experiment (E1–E4). They are added here as

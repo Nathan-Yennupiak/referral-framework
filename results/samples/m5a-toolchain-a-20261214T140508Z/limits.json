@@ -1,0 +1,28 @@
+{
+  "rule": "max(1.5 * peak, peak + 64 MiB), rounded up to a multiple of 32 MiB",
+  "source": "m5a-toolchain-a-20261214T140508Z",
+  "limitsMiB": {
+    "chaincode-build": 192,
+    "chaincode@peer0.org1.example.com": 160,
+    "chaincode@peer0.org2.example.com": 160,
+    "focused_wilbur": 96,
+    "orderer.example.com": 128,
+    "orderer2.example.com": 128,
+    "orderer3.example.com": 128,
+    "orderer4.example.com": 128,
+    "peer0.org1.example.com": 256,
+    "peer0.org2.example.com": 256
+  },
+  "peaksMiB": {
+    "chaincode-build": 98.54,
+    "chaincode@peer0.org1.example.com": 80.81,
+    "chaincode@peer0.org2.example.com": 80.8,
+    "focused_wilbur": 7.52,
+    "orderer.example.com": 44.73,
+    "orderer2.example.com": 45.18,
+    "orderer3.example.com": 42.98,
+    "orderer4.example.com": 43.55,
+    "peer0.org1.example.com": 156.5,
+    "peer0.org2.example.com": 160.8
+  }
+}

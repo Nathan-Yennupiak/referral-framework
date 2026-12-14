@@ -7,8 +7,9 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 
 ## Current milestone
 
-**M5a: the Fabric toolchain proof.** Plan `docs/plans/M5a.md` written 14 December 2026; **awaiting the
-candidate's approval** (questions F-Q1 to F-Q3). Write no M5a code until approved.
+**M5a: the Fabric toolchain proof.** Plan `docs/plans/M5a.md`, approved 14 December 2026 (F-Q1 to F-Q3 as
+recommended, D-024). Built and tested; **awaiting the candidate's review** (`docs/candidate-notes/M5a.md`, questions
+M5a-Q1 to M5a-Q3). Do not start M5b until approved.
 M1, M2, M3 and M4 were approved complete on 14 December 2026. **Never change
 `packages/workload/config/thesis.yaml` without a new decision entry.**
 
@@ -63,8 +64,16 @@ pnpm stack:baseline up -d --wait  # baseline stack (deploy/baseline/README.md); 
 pnpm stack:baseline:faults up -d --wait   # with fault hooks (scenario runs only; needs ADMIN_TOKEN)
 pnpm stack:demo up -d --wait      # demo stack: baseline + web console on http://127.0.0.1:8100 (never in measured runs)
 pnpm test:integration            # Docker: conformance, database, faults, 24-hour export chain, console in Chromium,
-                                 # offline client properties against the baseline, SIGKILL mid-delivery
+                                 # offline client properties against the baseline, SIGKILL mid-delivery,
+                                 # M5a round trip on Fabric's test network (needs `pnpm fabric:setup` once)
                                  # (once: pnpm --filter @referral/console exec playwright install --only-shell chromium)
+```
+
+```sh
+pnpm fabric:setup                 # once: Fabric toolchain in WSL at the pinned versions (idempotent)
+pnpm toolchain:m5a                # M5a Run A on the unmodified BFT test network; `--run B --limits <file>` for Run B
+pnpm analysis:m5a <run dir>       # peaks, proposed limits, M5b projection (Python, standard library)
+pnpm test:analysis                # unit tests of analysis/
 ```
 
 Integration test files are named `*.it.ts`, so `pnpm test` never starts Docker. The prototype, demo and
@@ -75,7 +84,11 @@ experiments get one command each as they are built.
 - pnpm shims live in `%APPDATA%\npm` (corepack could not write to `C:\Program Files\nodejs` without admin rights).
 - Git for Windows sets `core.autocrlf=true` system-wide; `.gitattributes` forces LF in this repository. Clone
   `fabric-samples` with `git clone -c core.autocrlf=false`.
-- Fabric's bash scripts need an Ubuntu WSL distribution (to be installed in M5a).
+- Fabric's tools run in the WSL distribution `Ubuntu-24.04` (user `fabric`; `~/fabric` holds fabric-samples and the
+  binaries; `~/.local/node` the pinned Node). Drive them through `packages/prototype/scripts/*.sh` via
+  `wsl.exe -d Ubuntu-24.04 -- bash <script>`; inline `bash -c '...'` through wsl.exe mangles quoting, and Git Bash
+  rewrites Linux paths unless `MSYS_NO_PATHCONV=1`. Do not restart Ubuntu while Docker Desktop sets up its integration.
+- Docker Desktop's WSL integration list is `IntegratedWslDistros` in `%APPDATA%\Docker\settings-store.json`.
 
 ## Conventions
 

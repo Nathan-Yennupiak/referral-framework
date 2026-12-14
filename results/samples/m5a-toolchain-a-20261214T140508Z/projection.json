@@ -1,0 +1,33 @@
+{
+  "counts": {
+    "peer": 5,
+    "orderer": 4,
+    "chaincode": 5
+  },
+  "per_role": {
+    "peer": {
+      "count": 5,
+      "peak_mib": 160.8,
+      "limit_mib": 256,
+      "total_peak_mib": 804.0,
+      "total_limit_mib": 1280
+    },
+    "orderer": {
+      "count": 4,
+      "peak_mib": 45.18,
+      "limit_mib": 128,
+      "total_peak_mib": 180.7,
+      "total_limit_mib": 512
+    },
+    "chaincode": {
+      "count": 5,
+      "peak_mib": 80.81,
+      "limit_mib": 160,
+      "total_peak_mib": 404.1,
+      "total_limit_mib": 800
+    }
+  },
+  "excluded": "gateways (not part of M5a); chaincode build containers (deploy only)",
+  "total_peak_mib": 1388.8,
+  "total_limit_mib": 2592
+}

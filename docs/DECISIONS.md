@@ -290,3 +290,34 @@ a reversed decision gets a new entry that refers to the old one.
   - https://github.com/hyperledger/fabric/blob/main/sampleconfig/core.yaml (`vm.docker.hostConfig`, `chaincode.node.runtime`)
   - https://hyperledger-fabric.readthedocs.io/en/latest/cc_service.html
   - https://hyperledger-fabric.readthedocs.io/en/latest/test_network.html
+
+## D-025 Fabric toolchain implementation details (M5a)
+
+- **Date:** 2026-12-14
+- **Decision:** Details the M5a plan left open, settled while building. None changes a requirement, an experiment or a prediction.
+  - **Paths follow SPEC.md's layout, not the plan's.**
+    - The plan said `prototype/...` and `tools/resources/`. SPEC.md Section 6 puts Fabric code in `packages/prototype/` and collectors in `packages/metrics/`, so the code went there:
+      - `packages/prototype/toolchain/chaincode-hello`;
+      - `packages/prototype/src/m5a`;
+      - `packages/prototype/scripts`;
+      - `packages/metrics/src/resources.ts`.
+    - The analysis is in `analysis/m5a_memory.py`.
+  - **The test network stays unmodified; Run B changes running containers instead.**
+    - Run B's memory limits are applied with `docker update --memory <m> --memory-swap <m>` (no swap) to the running containers.
+    - Its log level is set to WARNING through each node's operations endpoint (`PUT /logspec`; Fabric reports it back as `warn`).
+    - Nothing in `fabric-samples` is edited. `test-network.sh` refuses to run if `fabric-samples` is not at the pinned commit or has local changes.
+  - **The chaincode runtime is pinned by tag.** The peer's `core.yaml` names `fabric-nodeenv:2.5`, a floating tag. `setup-wsl.sh` checks the ID of our 2.5.8 image, then tags it `2.5`, so the peer never pulls another image. The same applies to `:latest` for the peer and orderer images, which `install-fabric.sh` points at 3.1.5 and `setup-wsl.sh` checks.
+  - **The chaincode is built with npm.** The test network's TypeScript deploy runs `npm install && npm run build` on the host side, and the peer's builder runs npm again. The chaincode therefore has its own `package-lock.json` and is not a pnpm workspace package. It is copied to the Linux home folder before building (`stage-chaincode.sh`), so the build never writes into the repository.
+  - **Containers are classified when first sampled.**
+    - The peers' chaincode build containers live only seconds and get random names.
+    - The sampler therefore reports each new container name at its first sample, and the runner inspects it then, recording its role in `roles.json`.
+    - A first measured Run A (`m5a-toolchain-a-20261214T135537Z`) classified them only at the end of the run, missed them, and also ran while files were being edited (`gitDirty: true`). It is kept locally (git-ignored) but not used. Run A was repeated from a clean commit (`m5a-toolchain-a-20261214T140508Z`, commit 724da7e).
+  - **Two build-script dependencies are denied.** pnpm 12 refuses unapproved build scripts. `pkcs11js` (an optional native module for hardware security modules, used by `@hyperledger/fabric-gateway` only with an HSM) and `protobufjs`'s postinstall version check are denied (`allowBuilds: false`). Neither is needed.
+  - **Scripts run on Linux too.** The runner calls the same bash scripts through `wsl.exe` on Windows, or directly on Linux. CI's on-demand integration job therefore runs `setup-wsl.sh` and the M5a test. This is unverified until GitHub Actions runs (M0).
+  - **The limit rule (`CONFIG`):** the larger of 1.5 × peak and peak + 64 MiB, rounded up to a multiple of 32 MiB, applied to Run A's peaks.
+- **Findings recorded for the candidate** (details in `docs/candidate-notes/M5a.md`):
+  - The peers' chaincode **build** containers get no memory limit. Fabric's `vm.docker.hostConfig` applies only to the running chaincode container. They exist only while chaincode is deployed (peak 98.5 to 98.9 MiB), never during a measured run.
+  - A submit that the gateway refused, with two of four orderers stopped, **was committed** after the orderers came back. A Fabric error is "outcome unknown", not "not recorded" (ARCHITECTURE Section 10.4).
+- **Documentation:**
+  - https://hyperledger-fabric.readthedocs.io/en/latest/operations_service.html (`/logspec`)
+  - https://docs.docker.com/reference/cli/docker/container/update/

@@ -76,5 +76,26 @@ class Analyse(unittest.TestCase):
             self.assertTrue((run / "peaks.csv").read_text(encoding="utf-8").startswith("container,samples,peak_mib"))
 
 
+class Projection(unittest.TestCase):
+    def test_scales_the_largest_peak_per_role(self):
+        result = {"rows": [
+            {"container": "peer0.org1.example.com", "peak_mib": 150.0, "proposed_limit_mib": 256},
+            {"container": "peer0.org2.example.com", "peak_mib": 160.0, "proposed_limit_mib": 256},
+            {"container": "orderer.example.com", "peak_mib": 40.0, "proposed_limit_mib": 128},
+            {"container": "chaincode@peer0.org1.example.com", "peak_mib": 80.0, "proposed_limit_mib": 160},
+            {"container": "chaincode-build", "peak_mib": 99.0, "proposed_limit_mib": 192},
+        ]}
+        roles = {"peer0.org1.example.com": "peer", "peer0.org2.example.com": "peer", "orderer.example.com": "orderer"}
+        p = m.projection(result, roles)
+        self.assertEqual(p["per_role"]["peer"]["total_peak_mib"], 800.0)
+        self.assertEqual(p["total_peak_mib"], 5 * 160 + 4 * 40 + 5 * 80)
+        self.assertEqual(p["total_limit_mib"], 5 * 256 + 4 * 128 + 5 * 160)
+
+    def test_refuses_without_every_role(self):
+        with self.assertRaises(SystemExit):
+            m.projection({"rows": [{"container": "orderer.example.com", "peak_mib": 1.0, "proposed_limit_mib": 96}]},
+                         {"orderer.example.com": "orderer"})
+
+
 if __name__ == "__main__":
     unittest.main()

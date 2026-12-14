@@ -1,6 +1,7 @@
 # M5a plan: the Fabric toolchain proof
 
-Status: **awaiting the candidate's approval.** No M5a code will be written before approval.
+Status: **approved by the candidate on 14 December 2026**, with the recommendations on F-Q1 to F-Q3 (DECISIONS D-024).
+Implementation details settled while building are in DECISIONS D-025. Outcome: `docs/candidate-notes/M5a.md`.
 Prepared: 14 December 2026. M1 to M4 were approved complete on 14 December 2026. M0 is still open until the first
 push shows CI green (blocked by the GitHub account's billing lock; see Section 8).
 
