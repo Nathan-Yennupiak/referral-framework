@@ -3,10 +3,10 @@ import { execFile, spawn } from "node:child_process";
 import { statfs } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
-import type { WriteStream } from "node:fs";
 
-/** The WSL distribution that holds Fabric's tools (DECISIONS D-024, F-Q2). */
+/** The WSL distribution that holds Fabric's tools on Windows (DECISIONS D-024, F-Q2). On Linux, none is needed. */
 export const DISTRO = "Ubuntu-24.04";
+const ON_WINDOWS = process.platform === "win32";
 
 export const PROTOTYPE_DIR = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 export const REPO_DIR = resolve(PROTOTYPE_DIR, "../..");
@@ -14,6 +14,7 @@ export const SCRIPTS_DIR = resolve(PROTOTYPE_DIR, "scripts");
 
 /** D:\a\b -> /mnt/d/a/b (WSL's view of a Windows path). Already-POSIX paths are returned unchanged. */
 export function toWslPath(path: string): string {
+  if (!ON_WINDOWS) return path;
   const m = /^([A-Za-z]):[\\/](.*)$/.exec(path);
   if (!m) return path.replace(/\\/g, "/");
   return `/mnt/${m[1]!.toLowerCase()}/${m[2]!.replace(/\\/g, "/")}`;
@@ -22,6 +23,7 @@ export function toWslPath(path: string): string {
 /** /home/fabric/x -> \\wsl.localhost\Ubuntu-24.04\home\fabric\x (Windows' view of a WSL path). */
 export function fromWslPath(path: string): string {
   if (!path.startsWith("/")) throw new Error(`not an absolute WSL path: ${path}`);
+  if (!ON_WINDOWS) return path;
   return `\\\\wsl.localhost\\${DISTRO}${path.replace(/\//g, "\\")}`;
 }
 
@@ -37,11 +39,12 @@ export interface RunResult {
 export function wslScript(
   script: string,
   args: string[],
-  opts: { log?: WriteStream; allowFailure?: boolean; timeoutMs?: number } = {},
+  opts: { log?: { write(text: string): unknown }; allowFailure?: boolean; timeoutMs?: number } = {},
 ): Promise<RunResult> {
   const path = toWslPath(resolve(SCRIPTS_DIR, script));
   return new Promise((resolvePromise, reject) => {
-    const child = spawn("wsl.exe", ["-d", DISTRO, "--", "bash", path, ...args], {
+    const [cmd, cmdArgs] = ON_WINDOWS ? ["wsl.exe", ["-d", DISTRO, "--", "bash", path, ...args]] : ["bash", [path, ...args]];
+    const child = spawn(cmd, cmdArgs, {
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
     });
@@ -80,6 +83,9 @@ export function docker(args: string[], opts: { allowFailure?: boolean } = {}): P
     });
   });
 }
+
+/** Where Docker keeps its disk: Docker Desktop's disk image on Windows, /var/lib/docker on Linux. */
+export const DOCKER_DISK_PATH = ON_WINDOWS ? (process.env["LOCALAPPDATA"] ?? "C:\\") : "/var/lib/docker";
 
 /** Free space in GiB on the volume holding `path`. */
 export async function freeGiB(path: string): Promise<number> {

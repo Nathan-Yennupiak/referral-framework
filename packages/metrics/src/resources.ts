@@ -96,18 +96,26 @@ export interface Sampler {
   stop(): Promise<void>;
 }
 
-/** Start sampling every container into `csvPath`. Times are relative to `t0` (ms since the epoch). */
-export function startSampler(csvPath: string, t0 = Date.now()): Sampler {
+/**
+ * Start sampling every container into `csvPath`. Times are relative to `t0` (ms since the epoch). `onNewContainer`
+ * is called once per container name, at its first sample, while the container still exists (some live only seconds).
+ */
+export function startSampler(csvPath: string, t0 = Date.now(), onNewContainer?: (name: string) => void): Sampler {
   const out: WriteStream = createWriteStream(csvPath, { encoding: "utf8" });
   out.write(RESOURCES_HEADER + "\n");
   let count = 0;
   const errors: string[] = [];
+  const seen = new Set<string>();
   const child: ChildProcess = spawn("docker", ["stats", "--format", "json"], { stdio: ["ignore", "pipe", "pipe"] });
   const rl = createInterface({ input: child.stdout! });
   rl.on("line", (line) => {
     try {
       const s = parseStatsLine(line);
       if (s) {
+        if (!seen.has(s.container)) {
+          seen.add(s.container);
+          onNewContainer?.(s.container);
+        }
         out.write(formatRow(new Date(), t0, s) + "\n");
         count++;
       }

@@ -280,3 +280,76 @@ See `packages/client/src/journal.ts`.
 - **A real crash:** a child process is killed with `SIGKILL` mid-delivery and restarted on the same file (`kill.it.ts`).
 - **One rule at a time:** unit tests in `client.test.ts`.
 - **Mutation checks:** three deliberate breakages (no head-of-line ordering, a duplicate treated as a rejection, a re-signed resend) are each caught (D-023).
+
+## 10. Hyperledger Fabric: the toolchain proof (M5a)
+
+M5a runs nothing of ours on Fabric except a trivial chaincode. It proves that Fabric's tools work on this machine and
+measures how much memory each kind of Fabric container uses, before the five-organisation prototype is built (M5b).
+
+### 10.1 Fabric terms used from here on
+
+- **Organisation and MSP.** Each member of the network is an organisation. Its *membership service provider* (MSP) is its identity setup: a certificate authority's certificates, and the rules that say who counts as a member. The MSP ID (for example `Org1MSP`) names the organisation in every signature.
+- **Peer.** A node that keeps a copy of the ledger and runs chaincode. Each organisation runs its own peers. Since Fabric v2.4, each peer also hosts the **Fabric Gateway** service that client programs connect to.
+- **Orderer, and the ordering service.** Orderers put transactions in a single agreed order and cut them into blocks. Together they form the ordering service.
+- **BFT (SmartBFT) ordering.** BFT means *Byzantine fault tolerant*: ordering stays correct even if some orderers lie or misbehave, not just if they crash. With *n* = 3*f* + 1 orderers it tolerates *f* faulty ones, so 4 orderers tolerate 1. It exists only in Fabric v3.x and needs the channel capability `V3_0`.
+- **Consenter mapping.** The channel configuration lists every BFT orderer by an ID, its address, its MSP and its enrollment certificate. That is how BFT orderers recognise each other.
+- **Channel.** A ledger shared by a set of organisations, with its own configuration (members, policies, ordering settings).
+- **Chaincode.** Fabric's name for a smart contract: the program that reads and writes the ledger's *world state* (a key-value store; LevelDB here) and is run by the peers.
+- **Chaincode lifecycle.** Package → install on each peer → each organisation *approves* the definition → *commit* the definition to the channel. The test network's `deployCC` does all four.
+- **Endorsement.** A peer runs the chaincode on a proposed transaction and signs the result. The *endorsement policy* says whose signatures a transaction needs.
+- **Submit and evaluate.** *Submit*: endorse, order, commit in a block, then the gateway reports the commit status. *Evaluate*: a read-only call answered by one peer, never ordered or committed.
+- **Operations endpoint.** Each peer and orderer serves a small HTTP interface for health checks, metrics and changing the log level at run time (`/logspec`).
+
+### 10.2 The test network as run in M5a
+
+`fabric-samples/test-network`, unmodified, at the commit pinned in `packages/prototype/scripts/fabric.env`:
+
+```
+./network.sh up -bft                     4 orderers (orderer, orderer2..4.example.com; one MSP, OrdererMSP),
+                                         2 peers (peer0.org1, peer0.org2), LevelDB, cryptogen identities
+./network.sh createChannel -bft          channel "mychannel": consensus type BFT, capability V3_0
+./network.sh deployCC -ccn hello -ccl typescript -ccp <staged copy of packages/prototype/toolchain/chaincode-hello>
+```
+
+The BFT settings it uses (`test-network/bft-config/configtx.yaml`) are the starting point for M5b's configuration
+(risk R8 in the M0 plan):
+
+| Setting | Value | Meaning |
+| --- | --- | --- |
+| `BatchTimeout` | 2s | Longest wait before a block is cut |
+| `MaxMessageCount` | 10 | Transactions per block at most |
+| `RequestBatchMaxCount` | 100 | SmartBFT: requests per batch at most |
+| `RequestBatchMaxInterval` | 50ms | SmartBFT: longest wait before the leader proposes a batch |
+| `RequestForwardTimeout` | 2s | A follower forwards a request to the leader after this |
+| `RequestComplainTimeout` | 20s | Followers complain about the leader after this (start of a leader change) |
+| `RequestAutoRemoveTimeout` | 3m0s | A request not ordered by then is dropped from the pool |
+| `ViewChangeTimeout` | 20s | Longest a leader change may take |
+| `ViewChangeResendInterval` | 5s | |
+| `LeaderHeartbeatTimeout` | 1m0s | A follower suspects the leader after this much silence |
+| `LeaderHeartbeatCount` | 10 | Heartbeats per timeout |
+| `CollectTimeout` | 1s | |
+| `RequestPoolSize` | 100000 | Requests held waiting to be ordered |
+| `RequestBatchMaxBytes` | 10485760 | |
+| `IncomingMessageBufferSize` | 200 | |
+
+Source: https://github.com/hyperledger/fabric-samples/blob/main/test-network/bft-config/configtx.yaml and
+https://hyperledger-fabric.readthedocs.io/en/latest/bft_configuration.html.
+
+### 10.3 How it runs on this machine
+
+- Fabric's scripts are bash scripts for Linux. They run in **Ubuntu 24.04 under WSL**, where `fabric-samples`, Fabric's binaries and a pinned Node.js live (`~/fabric`). They use Docker Desktop's engine through its WSL integration (D-024).
+- The Windows side drives everything: `packages/prototype/src/m5a/run.ts` calls our small bash scripts in `packages/prototype/scripts/` through `wsl.exe`. On Linux, the same scripts run directly.
+  - `setup-wsl.sh`: one-time, idempotent setup at the pinned versions.
+  - `test-network.sh`: runs `network.sh`, and first refuses if `fabric-samples` is not at the pinned commit or has local changes.
+  - `stage-chaincode.sh`: copies our chaincode into the Linux home folder, so the build never writes into the repository.
+- The Gateway client (`gateway.ts`) runs on Windows with Node 24. It reaches each peer through its port published on `localhost`, with TLS and the peer's host name as the expected certificate name. It reads the test network's generated identities in place, through `\\wsl.localhost\Ubuntu-24.04\...`, and never copies them into the repository.
+- **Chaincode containers are started by the peers** (F-Q1). The peer builds the chaincode in a container from `fabric-nodeenv` (running `npm install`), then starts it as `dev-peer0.<org>-hello_1.0-<hash>`. The peer applies its `vm.docker.hostConfig.Memory` setting (2 GiB in the test network) to the running chaincode container. It does not apply it to the build container: see the M5a candidate notes.
+
+### 10.4 What a failed submit means on Fabric
+
+A submit that reports an error has not necessarily failed. In the shakedown run the gateway refused a transaction
+while two of the four orderers were stopped: "insufficient number of orderers could successfully process transaction
+to satisfy quorum requirement". Yet the transaction **was committed** once the two came back, because the two running
+orderers had kept it in their request pool. A client must therefore treat such an error as *outcome unknown*, not
+as *not recorded*. The M4 client already does: it resends the identical signed bytes, and the duplicate is absorbed
+(Section 9.4). M5b's gateways must answer a resent event the same way.

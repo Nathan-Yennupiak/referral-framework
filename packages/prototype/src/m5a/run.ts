@@ -18,7 +18,7 @@ import { parseArgs } from "node:util";
 import { startSampler } from "@referral/metrics/resources";
 import { loadPhase, ordererCheck, roundTrip } from "./checks.ts";
 import { openConnection, ORG1, ORG2, CHAINCODE, CHANNEL } from "./gateway.ts";
-import { docker, freeGiB, fromWslPath, REPO_DIR, PROTOTYPE_DIR, sleep, toWslPath, wslScript } from "./host.ts";
+import { docker, DOCKER_DISK_PATH, freeGiB, fromWslPath, REPO_DIR, PROTOTYPE_DIR, sleep, toWslPath, wslScript } from "./host.ts";
 
 const { values: opts } = parseArgs({
   options: {
@@ -95,16 +95,7 @@ async function inspectAll(): Promise<ContainerInfo[]> {
     const imageId = c.Image as string;
     const img = JSON.parse(await docker(["image", "inspect", imageId]))[0];
     const name = String(c.Name).replace(/^\//, "");
-    const description = String(img.Config?.Labels?.["org.opencontainers.image.description"] ?? "");
-    const role = /^peer\d/.test(name)
-      ? "peer"
-      : /^orderer\d*\./.test(name)
-        ? "orderer"
-        : name.startsWith("dev-peer")
-          ? "chaincode"
-          : description.includes("Node.js Smart Contracts")
-            ? "chaincode-build"
-            : "other";
+    const role = roleOf(name, String(img.Config?.Labels?.["org.opencontainers.image.description"] ?? ""));
     out.push({
       id: c.Id,
       name,
@@ -120,6 +111,26 @@ async function inspectAll(): Promise<ContainerInfo[]> {
     });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** A container's role from its name and image labels (see ContainerInfo.role). */
+function roleOf(name: string, imageDescription: string): string {
+  if (/^peer\d/.test(name)) return "peer";
+  if (/^orderer\d*\./.test(name)) return "orderer";
+  if (name.startsWith("dev-peer")) return "chaincode";
+  if (imageDescription.includes("Node.js Smart Contracts")) return "chaincode-build";
+  return "other";
+}
+
+/** Inspect one container by name, for its role; "gone" if it no longer exists. */
+async function roleByName(name: string): Promise<string> {
+  const out = await docker(["inspect", "--format", "{{.Image}}", name], { allowFailure: true });
+  const imageId = out.trim();
+  if (!imageId) return "gone";
+  const desc = await docker(["image", "inspect", "--format", '{{index .Config.Labels "org.opencontainers.image.description"}}', imageId], {
+    allowFailure: true,
+  });
+  return roleOf(name, desc.trim());
 }
 
 /** The analysis script's container key: chaincode containers are named after their peer, not the hash. */
@@ -161,7 +172,7 @@ async function main() {
   // Preflight: one stack at a time, and enough disk.
   const running = (await docker(["ps", "--format", "{{.Names}}"])).split(/\s+/).filter(Boolean);
   if (running.length > 0) throw new Error(`other containers are running; stop them first (one stack at a time): ${running.join(", ")}`);
-  const free = await freeGiB(process.env["LOCALAPPDATA"] ?? "C:\\");
+  const free = await freeGiB(DOCKER_DISK_PATH);
   summary["freeGiBBefore"] = Number(free.toFixed(2));
   if (free < MIN_FREE_GIB) throw new Error(`only ${free.toFixed(1)} GiB free on the Docker disk's volume; need ${MIN_FREE_GIB}`);
   const dockerInfo = JSON.parse(await docker(["info", "--format", "{{json .}}"]));
@@ -189,7 +200,10 @@ async function main() {
   const fabricHome = (await wslScript("test-network.sh", ["--home"])).stdout.trim();
   const organizations = fromWslPath(`${fabricHome}/fabric-samples/test-network/organizations`);
 
-  const sampler = startSampler(join(outDir, "resources.csv"), t0);
+  // Every container the sampler sees is inspected at first sight, while it still exists: the peers' chaincode build
+  // containers live only seconds and are named at random.
+  const sampledRoles = new Map<string, Promise<string>>();
+  const sampler = startSampler(join(outDir, "resources.csv"), t0, (name) => sampledRoles.set(name, roleByName(name)));
   try {
     await phase("down-before", () => network("down"));
     await phase("up", () => network("up", "-bft"));
@@ -232,7 +246,8 @@ async function main() {
     summary["samplerErrors"] = sampler.errors();
     save();
     // Roles of every container this run created, for analysis/m5a_memory.py.
-    const roles = Object.fromEntries([...seen.values()].map((c) => [c.name, c.role]));
+    const roles: Record<string, string> = Object.fromEntries([...seen.values()].map((c) => [c.name, c.role]));
+    for (const [name, role] of sampledRoles) roles[name] ??= await role;
     writeFileSync(join(outDir, "roles.json"), JSON.stringify(roles, null, 2) + "\n");
     await phase("down-after", () => network("down"));
     // network.sh down leaves the peers' chaincode build containers behind ("Created"). Remove the ones this run
@@ -246,7 +261,7 @@ async function main() {
       }
       summary["chaincodeBuildContainersRemoved"] = builds.map((c) => c.name);
     }
-    summary["freeGiBAfter"] = Number((await freeGiB(process.env["LOCALAPPDATA"] ?? "C:\\")).toFixed(2));
+    summary["freeGiBAfter"] = Number((await freeGiB(DOCKER_DISK_PATH)).toFixed(2));
     summary["finishedUtc"] = new Date().toISOString();
     summary["gitCommit"] = execFileSync("git", ["rev-parse", "HEAD"], { cwd: REPO_DIR, encoding: "utf8" }).trim();
     summary["gitDirty"] = execFileSync("git", ["status", "--porcelain"], { cwd: REPO_DIR, encoding: "utf8" }).trim() !== "";

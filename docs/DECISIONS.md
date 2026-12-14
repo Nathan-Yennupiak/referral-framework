@@ -275,3 +275,18 @@ a reversed decision gets a new entry that refers to the old one.
   - **A console bug fixed.** After a successful Redirect, the console page went blank: the reloaded actions no longer included Redirect while its form was still open. It had been present since M3. The new browser test found it, and the form is now shown only for an allowed action.
   - **The baseline's test harness is exported** (`@referral/baseline/testing/stack`), so the client's integration tests start the same baseline stack the baseline's own tests do.
 - **Reason:** These keep the protocol's guarantees exact, and its evidence honest, before E4 is defined.
+
+## D-024 Fabric toolchain decisions F-Q1 to F-Q3 (M5a plan approved)
+
+- **Date:** 2026-12-14
+- **Decision:** As recommended in `docs/plans/M5a.md` Section 3:
+  - **F-Q1:** Chaincode is **peer-launched**. The peer builds and starts the chaincode container from `fabric-nodeenv:2.5.8` (Node 22), and limits its memory through `vm.docker.hostConfig.Memory` in the peer's `core.yaml`. The setting exists in Fabric 3.1.5's sample configuration, with `Memory: 2147483648` (2 GiB). Chaincode-as-a-service is the fallback if the limit turns out not to apply; that needs the candidate's approval.
+  - **F-Q2:** Fabric's tools live in **Ubuntu 24.04 under WSL**: `fabric-samples`, the binaries and the pinned Node.js sit in the Linux home folder (`~/fabric`, `~/.local/node`). The repository stays on D:. The install was done without prompts (`wsl --install -d Ubuntu-24.04 --no-launch`, with user `fabric` created from the command line), and Docker Desktop's WSL integration was switched on for this distribution.
+  - **F-Q3:** `.wslconfig` keeps its defaults (7.6 GiB, 2 GiB swap) during M5a. Values measured in M5a are proposed at its end and applied at the start of M5b, with approval.
+- **Also decided on 14 December 2026, while building:**
+  - Free space on C: fell to 14 GB, below the plan's 15 GB line. Most of the drop was Docker Desktop's own update downloads and older temporary files. **The candidate freed space** (31 GB free afterwards); the runner refuses to start below 10 GiB free.
+  - **Docker Desktop's automatic updates are left on**, at the candidate's choice. Any version change will be recorded in `VERSIONS.md` when it happens.
+- **Documentation:**
+  - https://github.com/hyperledger/fabric/blob/main/sampleconfig/core.yaml (`vm.docker.hostConfig`, `chaincode.node.runtime`)
+  - https://hyperledger-fabric.readthedocs.io/en/latest/cc_service.html
+  - https://hyperledger-fabric.readthedocs.io/en/latest/test_network.html

@@ -17,7 +17,11 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "stack:baseline": "docker compose -f deploy/baseline/compose.yaml",
     "stack:baseline:faults": "docker compose -f deploy/baseline/compose.yaml -f deploy/baseline/compose.faults.yaml",
-    "stack:demo": "docker compose -f deploy/demo/compose.yaml"
+    "stack:demo": "docker compose -f deploy/demo/compose.yaml",
+    "fabric:setup": "node packages/prototype/src/m5a/setup.ts",
+    "toolchain:m5a": "node packages/prototype/src/m5a/run.ts",
+    "analysis:m5a": "python analysis/m5a_memory.py",
+    "test:analysis": "python -m unittest discover -s analysis -p \"test_*.py\""
   },
   "devDependencies": {
     "@types/node": "24.19.5",
