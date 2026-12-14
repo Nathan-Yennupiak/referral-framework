@@ -15,6 +15,7 @@ The specification is [`SPEC.md`](SPEC.md). The current milestone and the rules f
 Milestone **M3**: the web console, first version (`packages/console`, `deploy/demo`), against the PostgreSQL
 baseline (`packages/baseline`, M2). Both are built on the shared domain model (`packages/common`) and tested with
 the synthetic workload (`packages/workload`). The prototype follows from M5.
+M3 was approved complete on 14 December 2026. Next: the offline facility client (M4, plan `docs/plans/M4.md`).
 
 ## Requirements
 

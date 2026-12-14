@@ -7,10 +7,9 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 
 ## Current milestone
 
-**M3: the web console (first version), against the baseline.** Plan `docs/plans/M3.md`, approved 14 December 2026
-(C-Q1 to C-Q4 as recommended, D-020). Built and tested; **awaiting the candidate's review**
-(`docs/candidate-notes/M3.md`). Do not start M4 until approved.
-M1 and M2 were approved complete on 14 December 2026. **Never change
+**M4: the offline facility client and the console's offline toggle.** Plan `docs/plans/M4.md`, written
+14 December 2026; **awaiting the candidate's approval** (O-Q1 to O-Q4). Do not write M4 code until it is approved.
+M1, M2 and M3 were approved complete on 14 December 2026. **Never change
 `packages/workload/config/thesis.yaml` without a new decision entry.**
 
 **M0** is still open: the first push to GitHub must show CI green (DECISIONS D-009).
