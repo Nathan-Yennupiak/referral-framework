@@ -160,7 +160,8 @@ async function setLogLevelWarning(): Promise<Record<number, string>> {
     const check = await fetch(`http://localhost:${port}/logspec`).then((r) => r.json() as Promise<{ spec: string }>);
     result[port] = `PUT ${res.status}; now ${check.spec}`;
     if (res.status !== 204 && res.status !== 200) throw new Error(`logspec on :${port} returned ${res.status}`);
-    if (check.spec !== "warning") throw new Error(`logspec on :${port} is ${check.spec}`);
+    // Fabric reports the level back in its short form ("warn").
+    if (check.spec !== "warn" && check.spec !== "warning") throw new Error(`logspec on :${port} is ${check.spec}`);
   }
   return result;
 }
