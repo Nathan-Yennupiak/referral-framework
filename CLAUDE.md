@@ -8,10 +8,9 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 ## Current milestone
 
 **M1: `common/` and the workload generator/replayer.** Plan: `docs/plans/M1.md` (approved 14 December 2026).
-Built and tested. Blocked on question **M1-Q6**: the candidate approves the model parameters in
-`packages/workload/config/thesis.yaml` (status PROPOSED), and question **M1-Q7** (anchor definition), before the
-reference loads are computed. **Never compute loads from PROPOSED parameters; never tune parameters after
-seeing loads.**
+All acceptance criteria met; reference loads computed from APPROVED parameters (D-017; `docs/THESIS_VALUES.md`).
+Awaiting the candidate's approval of M1 before M2. **Never change `packages/workload/config/thesis.yaml`
+without a new decision entry.**
 
 **M0** is still open: the first push to GitHub must show CI green (DECISIONS D-009).
 Open questions: D1–D5 (spec vs Chapter Three) and Q3–Q5 in `docs/plans/M0.md`.

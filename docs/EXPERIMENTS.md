@@ -3,8 +3,8 @@
 This document records every experimental assumption, `CONFIG` value and calibration source (SPEC.md
 Sections 14–16). Predictions for every E1 and E3 scenario are added in M6, **before** any experiment runs.
 
-Status at 14 December 2026: the workload parameters in Section 3 are **PROPOSED**. They are awaiting the
-candidate's approval (question M1-Q6). No reference load has been computed from them.
+Status at 14 December 2026: the workload parameters in Section 3 were **APPROVED** by the candidate before any
+reference load was computed (DECISIONS D-017). The computed loads are in `docs/THESIS_VALUES.md`.
 
 ---
 
@@ -31,9 +31,9 @@ The configuration guard rejects any thesis configuration that changes these.
 | Outcomes | 90% acknowledged, 5% redirected, 5% declined (at each receiving facility); 83% of acknowledged arrive, 17% do not; 90% of arrivals counter-referred; 2% of events later corrected |
 | Anchor | 1,565 per year at the teaching hospital |
 
-## 3. Proposed model parameters (`CONFIG`; awaiting approval, M1-Q6)
+## 3. Model parameters (`CONFIG`; approved 2026-12-14, M1-Q6)
 
-These are in [`packages/workload/config/thesis.yaml`](../packages/workload/config/thesis.yaml) with `status: PROPOSED`.
+These are in [`packages/workload/config/thesis.yaml`](../packages/workload/config/thesis.yaml) with `status: APPROVED`.
 
 | Parameter | Proposed value | Reason | Affects the reference loads? |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ patients *received*: patients who physically arrived at the A&E unit. That readi
 model's `ARRIVED` definition (patients arriving at the teaching hospital). The two give different 1x loads,
 because about 75% of named referrals end in arrival (90% acknowledged × 83% arrive). I raise this now
 because I did not point it out when M1-Q2 was decided. The generator supports both; the candidate chooses.
-The current approved setting stays `NAMED` unless changed.
+The current approved setting stays `NAMED` unless changed. The loads were computed for `NAMED` only (D-017).
 
 ## 4. How the reference loads are computed (SPEC.md Section 14)
 

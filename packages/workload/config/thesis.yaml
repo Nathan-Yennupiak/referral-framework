@@ -1,12 +1,11 @@
 # Thesis workload configuration (SPEC.md Section 14; docs/EXPERIMENTS.md).
 #
-# status: PROPOSED. The generator REFUSES to compute reference loads until the candidate approves these
-# values (docs/plans/M1.md Section 4.3, question M1-Q6). On approval: set status to APPROVED and approvedBy
-# to who approved and when, and record the decision in docs/DECISIONS.md. Values are not tuned afterwards.
+# status: APPROVED on 2026-12-14 (docs/DECISIONS.md D-017). These values were approved BEFORE any reference
+# load was computed from them, and are not tuned afterwards. Any change needs a new decision entry.
 
 schema: workload-config/v1
-status: PROPOSED
-approvedBy: null
+status: APPROVED
+approvedBy: "Candidate, 2026-12-14: M1-Q6 approved as proposed (chat). Anchor NAMED per M1-Q2; M1-Q7 not changed."
 calibrationVersion: cal-2026-12-v1
 
 # DECIDED (SPEC.md Section 14). The configuration guard rejects any change for non-TEST configs.
@@ -19,7 +18,7 @@ outcomes: { acknowledge: 0.9, redirect: 0.05, decline: 0.05, arrive: 0.83, count
 # see question M1-Q7 in docs/EXPERIMENTS.md about the alternative ARRIVED reading).
 anchor: { teachingHospitalInboundPerYear: 1565, definition: NAMED, daysPerYear: 365 }
 
-# PROPOSED (CONFIG, assumptions; no Ghanaian source gives these).
+# CONFIG assumptions, approved 2026-12-14 (no Ghanaian source gives these).
 origination: { CHPS: 1, HEALTH_CENTRE: 1, DISTRICT_HOSPITAL: 1, REGIONAL_HOSPITAL: 1 }
 routing:
   districtToTeaching: 0.2    # a district hospital refers straight to the teaching hospital

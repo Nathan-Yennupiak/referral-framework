@@ -25,14 +25,33 @@ See `VERSIONS.md`. The final versions used in the experiments are copied here in
 | Node.js | 24.22.1 (host); 22.12.0 (chaincode runtime, inside fabric-nodeenv:2.5.8) |
 | Docker / Docker Compose | Docker Engine 29.9.2 (Docker Desktop 4.96.1) / Compose v5.6.0 |
 
+## Reference loads (M1, computed 2026-12-14)
+
+Source: `node packages/workload/src/cli.ts loads --config packages/workload/config/thesis.yaml`. The same values
+are in the workload manifest (`results/samples/workload-thesis-seed-20261214/manifest.json`). The parameters were
+approved before computation (DECISIONS D-017). Anchor definition: NAMED (referrals whose ISSUE or REDIRECT names
+the teaching hospital).
+
+| Value | Result |
+| --- | --- |
+| Anchor | 1,565 referrals per year at the teaching hospital (Surazu & Korsah, 2023) |
+| P(a regional referral names the teaching hospital) | 0.041250 (exact) |
+| Expected events per referral (including corrections) | 3.7796 (exact) |
+| Regional referrals per year at 1x | 37,939 |
+| 1x load | 16.369 events/hour = 0.004547 events/s |
+| 10x load | 163.69 events/hour = 0.04547 events/s |
+| 100x load | 1,636.9 events/hour = 0.4547 events/s |
+| **1 event/s exceeds the 100x load** | **Yes** (1 / 0.4547 = 2.2 times) |
+| Thesis workload | seed 20261214; 30 days; 3,132 referrals; 11,802 events; events.ndjson SHA-256 `10ef11ded21407ba4e1e0da8573e33631adb3216f8c784124f9c398eb1fb4d11` |
+| Simulation cross-check (this file vs exact) | anchor fraction 0.0383 vs 0.0413; events per referral 3.768 vs 3.780 |
+| Bailey et al. (2019) check (district onward share) | 0.228 in the model (157 originated / 689 received) vs 0.09 published; different denominators (M1-Q3) |
+
 ## Pending values
 
 | Value | Filled in by |
 | --- | --- |
 | Memory limit set on each container | M5a (proposed from measurements), M5b |
 | Peak memory per container; total prototype memory under the capacity ramp | M5a, M5b |
-| Computed 1x, 10x and 100x reference rates (events per hour and per second) | M1 |
-| Confirmation that 1 event/s exceeds the 100x rate | M1 |
 | Ramp step size and step duration | M6 |
 | Whether any run was discarded for swapping | M7 |
 | Pilot-run problems and changes made | M7 |

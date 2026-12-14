@@ -151,3 +151,18 @@ a reversed decision gets a new entry that refers to the old one.
 - **Date:** 2026-12-14
 - **Decision:** CI on Node 22.12.0 runs `common/` and the generator tests (`pnpm run test:chaincode-runtime`). Node 24.22.1 runs everything. The command-line tool loads the replayer only when a replay command is used.
 - **Reason:** The replayer's HTTP client, `undici` 8.14.1, requires Node ≥ 22.19 and only ever runs on the host's Node 24. Everything bundled into the chaincode (`common/`) is tested on the chaincode's own Node version. The generator's pinned checksum is checked on both, and was confirmed identical on 2026-12-14.
+
+## D-017 Workload model parameters approved (M1-Q6); anchor stays NAMED (M1-Q7)
+
+- **Date:** 2026-12-14
+- **Decision:** The candidate approved the parameters in `packages/workload/config/thesis.yaml` as proposed:
+  - equal origination weights;
+  - `districtToTeaching` 0.2;
+  - `lowerTierToTeaching` 0.02;
+  - at most 3 redirects;
+  - urgency mix 50/30/20;
+  - delays as listed in `docs/EXPERIMENTS.md` Section 3.
+
+  The status was set to `APPROVED` **before** any reference load was computed from them.
+- **Anchor definition:** The candidate did not choose on M1-Q7, so the anchor stays `NAMED`, as approved under M1-Q2 (referrals whose `ISSUE` or `REDIRECT` names the teaching hospital). Loads were computed for `NAMED` only. Computing the `ARRIVED` alternative too, then choosing between them, would allow choosing by result.
+- **Seed for the thesis workload:** 20261214, fixed before generation and never re-drawn.

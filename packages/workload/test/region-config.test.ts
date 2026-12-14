@@ -79,9 +79,10 @@ describe("configuration guard (docs/plans/M1.md Section 4.3)", () => {
     expect(() => parseConfig({ ...testConfig(), extra: 1 })).toThrow();
     expect(() => parseConfig({ ...testConfig(), urgencyMix: { ROUTINE: 0.5, URGENT: 0.4, EMERGENCY: 0.2 } })).toThrow(/sum to 1/);
   });
-  it("the thesis configuration file parses, keeps the decided values, and is refused while PROPOSED", () => {
+  it("the thesis configuration file parses, keeps the decided values, and records its approval", () => {
     const c = loadConfig(fileURLToPath(new URL("../config/thesis.yaml", import.meta.url)));
-    expect(c.status).toBe("PROPOSED");
-    expect(() => assertMayComputeLoads(c)).toThrow(/PROPOSED/);
+    expect(c.status).toBe("APPROVED");
+    expect(c.approvedBy).toMatch(/2026-12-14/);
+    expect(c.anchor.definition).toBe("NAMED");
   });
 });
