@@ -1,0 +1,40 @@
+# Demo stack (docs/plans/M3.md Section 3): the baseline stack, unchanged, plus the web console.
+# One command:  pnpm stack:demo up -d --wait   then open http://127.0.0.1:8100   (and: pnpm stack:demo down)
+# The console is a demonstration tool, not a measured component: never run this stack during measured runs
+# (SPEC.md Section 3). Every host port binds to 127.0.0.1. See deploy/demo/README.md.
+name: referral-demo
+
+include:
+  - path: ../baseline/compose.yaml
+
+services:
+  console:
+    image: referral-console:m3
+    build:
+      context: ../..
+      dockerfile: deploy/demo/console.Dockerfile
+    command: ["node", "--max-old-space-size=128", "packages/console/src/server/main.ts"]
+    environment:
+      WORKLOAD_DIR: /workload
+      WORKLOAD_SEED: ${WORKLOAD_SEED:-20261214}
+      BASELINE_URL: http://baseline:8080
+      CONSOLE_DATA_DIR: /data
+      HOST: 0.0.0.0
+      PORT: "8100"
+    volumes:
+      - ${WORKLOAD_DIR:-../../results/workloads/thesis-seed-20261214}:/workload:ro
+      - console:/data
+    ports:
+      - "127.0.0.1:${CONSOLE_PORT:-8100}:8100"
+    depends_on:
+      baseline:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8100/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 192m
+
+volumes:
+  console:

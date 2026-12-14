@@ -30,6 +30,12 @@ milestone that needs it starts (exact tag and image digest recorded then).
 | @types/node | 24.19.5 | in use |
 | fast-check | 4.11.0 | in use (M1, property tests) |
 | @types/pg | 8.23.1 | in use (M2, baseline) |
+| react, react-dom | 19.3.1 | in use (M3, console pages; bundled at build time) |
+| @types/react, @types/react-dom | 19.3.3, 19.3.0 | in use (M3) |
+| vite | 8.4.2 | in use (M3, builds the console pages). The plan named 8.4.3; pnpm's minimum-release-age policy refused it, and 8.4.2 is the version Vitest already used (DECISIONS D-021) |
+| @vitejs/plugin-react | 6.3.1 | in use (M3) |
+| playwright | 1.66.0 | in use (M3, the console's browser test only) |
+| Chromium headless shell | 160.0.8195.19 (Playwright build 1259), installed by `playwright install --only-shell chromium` | in use (M3, browser test only; never in measured runs) |
 
 ## Runtime libraries
 
@@ -39,13 +45,14 @@ milestone that needs it starts (exact tag and image digest recorded then).
 | @noble/hashes | 2.5.0 | common | SHA-256, SHA-512 |
 | @noble/ed25519 | 3.3.0 | common | Ed25519, strict RFC 8032 verification (DECISIONS D-011) |
 | canonicalize | 5.1.0 | common | RFC 8785 JCS; requires Node ≥ 22 |
-| ulid | 3.0.2 | workload, baseline | Seeded ULIDs in the workload; access-event and export ids in the baseline (never in common/, which the chaincode runs) |
+| ulid | 3.0.2 | workload, baseline, console | Seeded ULIDs in the workload; access-event and export ids in the baseline (never in common/, which the chaincode runs) |
 | pure-rand | 8.4.2 | workload | Seeded xoroshiro128+ |
 | undici | 8.14.1 | workload (replayer) | Requires Node ≥ 22.19; host only (DECISIONS D-016) |
 | commander | 15.1.0 | workload (CLI) | |
 | yaml | 2.9.1 | workload | Configuration files (not listed in the M1 plan; added for reading the generator's configuration) |
-| fastify | 5.12.9 | baseline (service, escrow store) | HTTP server (SPEC.md Section 6); later also the gateways |
+| fastify | 5.12.9 | baseline (service, escrow store), console (backend) | HTTP server (SPEC.md Section 6); later also the gateways |
 | pg | 8.23.1 | baseline | node-postgres driver |
+| @fastify/static | 11.0.0 | console | Serves the built console pages |
 
 Later packages (SQLite driver, React, Vite) are pinned in the milestone that first uses them.
 
@@ -68,12 +75,13 @@ Later packages (SQLite driver, React, Vite) are pinned in the milestone that fir
 | PostgreSQL | 19.0, image `postgres:19.0-alpine` @ sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89 (server log at start-up: "starting PostgreSQL 19.0 on x86_64-pc-linux-musl") | in use (M2); B-Q1, DECISIONS D-018 |
 | SQLite (offline queue) | pinned with its driver in M4 | proposed (M4) |
 
-## Container images (baseline, M2)
+## Container images (baseline M2, demo M3)
 
 | Image | Tag and digest | Used for |
 | --- | --- | --- |
 | node | `24.22.1-alpine` @ sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 (Node v24.22.1, measured) | Base of `referral-baseline:m2` (service, init, escrow store); pnpm 12.29.0 installed in the image with npm |
 | postgres | `19.0-alpine` @ sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89 | Baseline database |
+| node (same digest as above) | `24.22.1-alpine` | Both stages of `referral-console:m3` (`deploy/demo/console.Dockerfile`): Vite build, then the backend with production dependencies only |
 
 Both are pinned by digest in `deploy/baseline/Dockerfile` and `deploy/baseline/compose.yaml`.
 
@@ -94,3 +102,4 @@ Both are pinned by digest in `deploy/baseline/Dockerfile` and `deploy/baseline/c
 | 2026-12-14 | Initial pins (M0) | Plan `docs/plans/M0.md` approved |
 | 2026-12-14 | M1 libraries added (see the runtime library table) | Plan `docs/plans/M1.md` approved |
 | 2026-12-14 | M2: fastify 5.12.9, pg 8.23.1, @types/pg 8.23.1; images node:24.22.1-alpine and postgres:19.0-alpine pinned by digest | Plan `docs/plans/M2.md` approved (B-Q1: PostgreSQL 19.0) |
+| 2026-12-14 | M3: react 19.3.1, vite 8.4.2, @vitejs/plugin-react 6.3.1, @fastify/static 11.0.0, playwright 1.66.0 (Chromium headless shell 160.0.8195.19) | Plan `docs/plans/M3.md` approved (D-020); vite 8.4.2, not 8.4.3 (D-021) |

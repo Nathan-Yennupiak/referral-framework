@@ -1,0 +1,61 @@
+{
+  "test": "M3 acceptance: issue, acknowledge, arrived, counter-refer in the browser, timeline shown",
+  "startedAt": "2026-12-14T10:29:01.612Z",
+  "seed": 7,
+  "referralId": "01M9T1K2V5H8HYD1G4YSFGMJPP",
+  "steps": [
+    {
+      "step": "Issued",
+      "actingAs": "CHPS-001",
+      "status": "ISSUED",
+      "screenshot": "01-issued.png"
+    },
+    {
+      "step": "Acknowledge",
+      "actingAs": "HC-001",
+      "status": "ACKNOWLEDGED",
+      "screenshot": "02-acknowledge.png"
+    },
+    {
+      "step": "Arrived",
+      "actingAs": "HC-001",
+      "status": "ARRIVED",
+      "screenshot": "03-arrived.png"
+    },
+    {
+      "step": "Counter-refer",
+      "actingAs": "HC-001",
+      "status": "CLOSED",
+      "screenshot": "04-counter-refer.png"
+    },
+    {
+      "step": "Timeline",
+      "actingAs": "CHPS-001",
+      "status": "CLOSED",
+      "screenshot": "05-timeline.png"
+    },
+    {
+      "step": "Inbox",
+      "actingAs": "HC-001",
+      "status": "CLOSED",
+      "screenshot": "06-inbox.png"
+    }
+  ],
+  "timeline": {
+    "types": [
+      "ISSUE",
+      "ACKNOWLEDGE",
+      "ARRIVAL",
+      "COUNTER_REFERRAL"
+    ],
+    "receiptsShown": 4,
+    "checksBadge": "✔ console checks: passed",
+    "accessLogRows": 9
+  },
+  "peakMemoryMiB": {
+    "referral-it-demo-console-1": 50.58,
+    "referral-it-demo-baseline-1": 42.82,
+    "referral-it-demo-postgres-1": 46.41,
+    "referral-it-demo-escrow-1": 38.73
+  }
+}

@@ -165,3 +165,23 @@ The baseline is what a careful procurement would build without a blockchain (SPE
 The **conformance suite** (`common/src/conformance/suite.ts`) exercises the shared API with 25 cases, using
 only the shared client and schemas. The baseline passes it. Each prototype gateway must pass the same suite,
 unchanged.
+
+## 8. The web console (M3)
+
+The console is a plain browser app for demonstrations (SPEC.md Section 13; `docs/plans/M3.md`). It is **not a
+measured component**: no experiment result comes from it, and it runs only in the demo stack (`deploy/demo`), never
+during measured runs.
+
+```
+ browser (React)  --plain JSON-->  console backend (Fastify)  --signed shared API v1-->  baseline (or, from M5b,
+                                   holds the demo keys                                     a member's gateway)
+                                   builds and signs events
+                                   verifies responses and receipts
+```
+
+- **The browser holds no key.** It names the acting facility; the backend signs the event and the API request as that facility, with the key derived from the workload seed (D-013). There are no user accounts, as SPEC.md Section 13 says, and the backend is published only on 127.0.0.1.
+- **It adds no rules.** The buttons shown are exactly the event types the shared `decide()` would accept from the acting facility now. A property test compares them with a brute force over every type, redirect target and correctable event. The serving system still checks every event, and its rejections are shown with their shared error codes.
+- **Nothing typed reaches an event (R4).** Facilities, urgency and reason codes are chosen from lists. The patient token is random. The referral reason goes into a **synthetic referral document** that stays in the console; the `ISSUE` carries only that document's SHA-256 (D-020, C-Q1).
+- **Reads are recorded (R8).** Opening a timeline, and preparing an action, read the referral's history through the shared API, so the serving system records an access event each time. The access-log screen shows these too.
+- **The badge** ("console checks", D-020 C-Q2) is computed by the backend with the shared code: the serving system's signature on the response; each event's facility signature; a replay of the lifecycle rules over the history; increasing indexes; and each receipt the console holds. The M6 verifier replaces it.
+- **Receipts** for events the console submitted are kept in its data volume, with the synthetic documents. The offline facility client (M4) takes this over.

@@ -7,8 +7,9 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 
 ## Current milestone
 
-**M3: the web console (first version), against the baseline.** Plan `docs/plans/M3.md`, written 14 December 2026;
-**awaiting the candidate's approval** (C-Q1 to C-Q4). Do not write M3 code until it is approved.
+**M3: the web console (first version), against the baseline.** Plan `docs/plans/M3.md`, approved 14 December 2026
+(C-Q1 to C-Q4 as recommended, D-020). Built and tested; **awaiting the candidate's review**
+(`docs/candidate-notes/M3.md`). Do not start M4 until approved.
 M1 and M2 were approved complete on 14 December 2026. **Never change
 `packages/workload/config/thesis.yaml` without a new decision entry.**
 
@@ -58,7 +59,9 @@ node packages/workload/src/cli.ts rate-check --out results/m1-rate-check/<UTC ti
 ```sh
 pnpm stack:baseline up -d --wait  # baseline stack (deploy/baseline/README.md); `down` to stop
 pnpm stack:baseline:faults up -d --wait   # with fault hooks (scenario runs only; needs ADMIN_TOKEN)
-pnpm test:integration            # Docker: conformance suite, database, faults, 24-hour export chain
+pnpm stack:demo up -d --wait      # demo stack: baseline + web console on http://127.0.0.1:8100 (never in measured runs)
+pnpm test:integration            # Docker: conformance, database, faults, 24-hour export chain, console in Chromium
+                                 # (once: pnpm --filter @referral/console exec playwright install --only-shell chromium)
 ```
 
 Integration test files are named `*.it.ts`, so `pnpm test` never starts Docker. The prototype, demo and

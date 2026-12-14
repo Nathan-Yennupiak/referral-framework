@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       integration:
-        description: "Also run integration tests (Docker stacks: the baseline from M2)"
+        description: "Also run integration tests (Docker stacks: the baseline from M2, the demo stack from M3)"
         type: boolean
         default: false
 
@@ -54,6 +54,9 @@ jobs:
           cache: pnpm
       - run: docker version && docker compose version
       - run: pnpm install --frozen-lockfile
+      # Headless Chromium for the console's browser test (M3, D-020 C-Q3), at the version playwright pins.
+      - run: pnpm --filter @referral/console exec playwright install --with-deps --only-shell chromium
       # Starts and stops the baseline stack (deploy/baseline) several times; includes the 24-simulated-hour
-      # export chain acceptance test, which needs no workload files (it generates the thesis workload).
+      # export chain acceptance test, which needs no workload files (it generates the thesis workload),
+      # and the demo stack (deploy/demo) for the console's browser test.
       - run: pnpm test:integration

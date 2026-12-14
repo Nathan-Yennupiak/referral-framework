@@ -16,7 +16,8 @@
     "test:chaincode-runtime": "vitest run packages/common packages/workload/test/generate.test.ts packages/workload/test/region-config.test.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "stack:baseline": "docker compose -f deploy/baseline/compose.yaml",
-    "stack:baseline:faults": "docker compose -f deploy/baseline/compose.yaml -f deploy/baseline/compose.faults.yaml"
+    "stack:baseline:faults": "docker compose -f deploy/baseline/compose.yaml -f deploy/baseline/compose.faults.yaml",
+    "stack:demo": "docker compose -f deploy/demo/compose.yaml"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

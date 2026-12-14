@@ -211,3 +211,28 @@ a reversed decision gets a new entry that refers to the old one.
   - **Conformance target.** `ConformanceTarget` now also carries the deployed registry, its seed and the serving keys. The suite derives every identity's key from the seed (D-013) and needs no other setup.
 - **Alternatives:** A generic `BAD_REQUEST` code (rejected: `INVALID_REQUEST` matches the existing naming). Recording access events for inbox listings (rejected: summaries carry no event content, and plan Section 4 lists the reads that are recorded).
 - **Reason:** These keep the two systems' API identical and each check where it belongs. Each is visible to the candidate before E1–E3 are defined.
+
+## D-020 Web console design decisions C-Q1 to C-Q4 (M3 plan approved)
+
+- **Date:** 2026-12-14
+- **Decision:** As recommended in `docs/plans/M3.md` Section 9:
+  - **C-Q1:** The new-referral form's "reason code" (SPEC §13) is a **referral reason** chosen from a list (`CONFIG`). It goes into a synthetic referral document that stays in the console backend. The `ISSUE` event carries only that document's SHA-256 in `documentHash`, with `reason: null`, as SPEC §8 requires. This settles an inconsistency inside SPEC.md (§13 against §8) without changing the domain model, the rules or any experiment.
+  - **C-Q2:** Until the M6 verifier exists, the timeline badge shows the "always" checks of SPEC §12, run by the console backend with the shared code: each event's facility signature, the serving system's signature on the response and on each held receipt, and a replay of the lifecycle rules over the history. It is labelled "console checks". The M6 verifier replaces it.
+  - **C-Q3:** The acceptance criterion is shown by an automated Playwright test in headless Chromium, run in `pnpm test:integration` against the demo stack. It saves screenshots to `results/`.
+  - **C-Q4:** The switcher offers every registered facility and NHIA, grouped by tier, with a suggested demo path (CHPS compound → its health centre → its district hospital → the teaching hospital) taken from the workload's region.
+- **Alternatives:** For C-Q1: drop the reason from the form; or allow `reason` on `ISSUE` (rejected: it changes the approved domain model in both systems). For C-Q2: no badge until M6. For C-Q3: a manual checklist. For C-Q4: a fixed handful of facilities.
+- **Reason:** These keep the console a window onto the shared API and rules, adding no rules of its own.
+
+## D-021 Web console implementation details (M3)
+
+- **Date:** 2026-12-14
+- **Decision:** Details that the M3 plan left open, settled while building. None changes a requirement, an experiment or a prediction.
+  - **vite 8.4.2, not 8.4.3.** pnpm's minimum-release-age supply-chain policy refused 8.4.3 as too new. pnpm then wrote an exception for it into `pnpm-workspace.yaml` by itself. I removed that exception rather than bypass the policy, and pinned 8.4.2, which Vitest already used. Vite only builds the pages; nothing measured depends on it.
+  - **Preparing an action reads the history.** Before building a follow-up event, the backend fetches the referral's history through the shared API, so it builds on the serving system's state and not on what the browser shows. That read records an access event (R8), like any other read.
+  - **Refusing to build on a bad history.** If the fetched history fails the shared rules on replay, the backend refuses to sign anything on top of it (`UNVERIFIED_HISTORY`, 409, a console-only code).
+  - **Redirect targets and correctable events** are listed by direct filters (C4, C5) rather than by signing one candidate per facility on every page view. A property test checks, for random valid histories, that the lists equal exactly what `decide()` accepts. A deliberate mutation of the redirect filter made that test fail.
+  - **NHIA in the inbox.** The shared listing takes a facility, so NHIA (a reader) chooses which facility's referrals to list. Listing records no access event (D-019); opening a referral does.
+  - **Receipts and synthetic documents** are kept as two JSON files in the console's volume, each rewritten atomically. The offline client's SQLite store (M4) takes receipts over.
+  - **Demo stack.** `deploy/demo/compose.yaml` includes `deploy/baseline/compose.yaml` unchanged (Compose `include`), and adds the console on 127.0.0.1:8100 (`CONFIG`), with a 192 MiB limit and a 128 MiB heap (provisional, like every limit before M5a). The console image is built in two stages, so React and Vite are not in the running image.
+  - **The browser test** uses Playwright as a library inside the Vitest integration run, so there is one test runner. It waits for visible results, not fixed delays, and it does not retry.
+- **Reason:** These keep the console a thin, honest window onto the shared API, and keep the supply-chain check intact.

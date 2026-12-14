@@ -12,9 +12,9 @@ The specification is [`SPEC.md`](SPEC.md). The current milestone and the rules f
 
 ## Status
 
-Milestone **M2**: the PostgreSQL baseline (`packages/baseline`, `deploy/baseline`), built on the shared domain
-model (`packages/common`) and tested with the synthetic workload (`packages/workload`). The prototype follows from M5.
-M2 was approved complete on 14 December 2026. Next: the web console (M3, plan `docs/plans/M3.md`).
+Milestone **M3**: the web console, first version (`packages/console`, `deploy/demo`), against the PostgreSQL
+baseline (`packages/baseline`, M2). Both are built on the shared domain model (`packages/common`) and tested with
+the synthetic workload (`packages/workload`). The prototype follows from M5.
 
 ## Requirements
 
@@ -36,7 +36,15 @@ node packages/workload/src/cli.ts rate-check --out results/m1-rate-check/<UTC ti
 # Baseline stack (Docker; see deploy/baseline/README.md)
 pnpm stack:baseline up -d --wait
 pnpm stack:baseline down
-pnpm test:integration   # conformance suite, database, fault hooks, 24-hour export chain (starts its own stacks)
+
+# Demo stack: the baseline plus the web console (see deploy/demo/README.md); never during measured runs
+pnpm stack:demo up -d --wait      # then open http://127.0.0.1:8100
+pnpm stack:demo down
+
+# Integration tests (start their own stacks): conformance suite, database, fault hooks, 24-hour export chain,
+# console in a browser. The browser test needs headless Chromium once:
+pnpm --filter @referral/console exec playwright install --only-shell chromium
+pnpm test:integration
 ```
 
 There is one command per stack (baseline, prototype, demo) and per experiment (E1–E4). They are added here as
