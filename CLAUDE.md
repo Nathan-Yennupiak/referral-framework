@@ -7,10 +7,9 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 
 ## Current milestone
 
-**M1: `common/` and the workload generator/replayer.** Plan: `docs/plans/M1.md` (approved 14 December 2026).
-All acceptance criteria met; reference loads computed from APPROVED parameters (D-017; `docs/THESIS_VALUES.md`).
-Awaiting the candidate's approval of M1 before M2. **Never change `packages/workload/config/thesis.yaml`
-without a new decision entry.**
+**M2: the baseline.** Plan: `docs/plans/M2.md`, **awaiting the candidate's approval** (questions B-Q1 to B-Q8).
+No M2 code until approved. M1 was approved complete on 14 December 2026. **Never change
+`packages/workload/config/thesis.yaml` without a new decision entry.**
 
 **M0** is still open: the first push to GitHub must show CI green (DECISIONS D-009).
 Open questions: D1–D5 (spec vs Chapter Three) and Q3–Q5 in `docs/plans/M0.md`.
