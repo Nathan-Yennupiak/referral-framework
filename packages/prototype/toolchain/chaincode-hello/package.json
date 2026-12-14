@@ -1,0 +1,24 @@
+{
+  "name": "chaincode-hello",
+  "version": "0.0.1",
+  "private": true,
+  "description": "M5a toolchain proof: a trivial TypeScript chaincode (put, get, whoami). Built by the test network's deployCC with npm, run by fabric-nodeenv 2.5.8 (Node 22). Not part of the pnpm workspace.",
+  "license": "Apache-2.0",
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "fabric-chaincode-node start"
+  },
+  "dependencies": {
+    "fabric-contract-api": "2.5.8",
+    "fabric-shim": "2.5.8"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "7.0.2"
+  }
+}

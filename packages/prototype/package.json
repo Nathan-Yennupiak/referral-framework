@@ -1,0 +1,20 @@
+{
+  "name": "@referral/prototype",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hyperledger Fabric prototype (SPEC.md Section 10). M5a: the toolchain proof on fabric-samples' test network in BFT mode.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "1.14.7",
+    "@hyperledger/fabric-gateway": "1.13.0",
+    "@referral/metrics": "workspace:*"
+  }
+}
