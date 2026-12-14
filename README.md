@@ -14,6 +14,7 @@ The specification is [`SPEC.md`](SPEC.md). The current milestone and the rules f
 
 Milestone **M2**: the PostgreSQL baseline (`packages/baseline`, `deploy/baseline`), built on the shared domain
 model (`packages/common`) and tested with the synthetic workload (`packages/workload`). The prototype follows from M5.
+M2 was approved complete on 14 December 2026. Next: the web console (M3, plan `docs/plans/M3.md`).
 
 ## Requirements
 
