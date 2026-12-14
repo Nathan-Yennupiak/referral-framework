@@ -1,0 +1,40 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Raw experiment results: git-ignored except small committed samples (SPEC.md Section 6)
+results/*
+!results/README.md
+!results/samples/
+
+# Fabric generated material: crypto, channel artifacts, packaged chaincode
+packages/prototype/network/organizations/
+packages/prototype/network/channel-artifacts/
+*.tar.gz
+/fabric-samples/
+/bin/
+/config/
+
+# Keys and secrets: synthetic, but never committed
+*.pem
+*.key
+.env
+.env.*
+
+# Python analysis environment
+analysis/.venv/
+__pycache__/
+*.pyc
+
+# Local SQLite queues and logs
+*.sqlite
+*.sqlite-journal
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

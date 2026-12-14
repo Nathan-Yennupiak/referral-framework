@@ -1,0 +1,9 @@
+# Force LF everywhere. Fabric's bash scripts fail with CRLF ("/bin/bash^M"), and this machine's
+# Git for Windows sets core.autocrlf=true system-wide. This file overrides that for this repository only.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.db binary
+*.sqlite binary

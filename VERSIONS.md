@@ -1,0 +1,68 @@
+# Pinned versions
+
+Every version the software depends on. JavaScript packages are pinned exactly in each `package.json` and in
+`pnpm-lock.yaml`; this file records why, and when anything changed. **Record every upgrade in the change log at
+the bottom**, with the date and reason (SPEC.md Section 2, rule 10).
+
+Status column: **in use** = installed and exercised; **proposed** = chosen in the M0 plan, pinned when the
+milestone that needs it starts (exact tag and image digest recorded then).
+
+## Host machine and tools
+
+| Component | Version | Status | Notes |
+| --- | --- | --- | --- |
+| Windows | 11 Pro 10.0.26200 | in use | |
+| WSL | 2.7.13.0, kernel 6.18.33.2 | in use | Docker gets 7.6 GiB RAM + 2 GiB swap (WSL default; no `.wslconfig`) |
+| Docker Desktop | 4.96.1 (244132) | in use | |
+| Docker Engine | 29.9.2 | in use | cgroup v2, overlayfs |
+| Docker Compose | v5.6.0 | in use | |
+| Node.js (host, services, tools) | 24.22.1 | in use | `.node-version`; Node 24 LTS, security support to 30 April 2028 |
+| pnpm | 12.29.0 | in use | via corepack; `packageManager` field in `package.json` |
+| git | 2.56.1.windows.2 | in use | |
+| Python (analysis) | 3.13.15 | proposed (M7) | project virtual environment `analysis/.venv` |
+
+## JavaScript development tools (root `package.json`)
+
+| Package | Version | Status |
+| --- | --- | --- |
+| typescript | 7.0.2 | in use |
+| vitest | 5.1.2 | in use |
+| @types/node | 24.19.5 | in use |
+
+Later packages (fast-check, Fastify, zod, @noble/hashes, @noble/ed25519, ULID, JCS, SQLite driver, React,
+Vite) are pinned in the milestone that first uses them.
+
+## Hyperledger Fabric
+
+| Component | Version | Status | Source |
+| --- | --- | --- | --- |
+| fabric-peer, fabric-orderer, fabric-ccenv images | 3.1.5 | proposed (M5a) | https://github.com/hyperledger/fabric/releases |
+| Fabric binaries (`peer`, `configtxgen`, `osnadmin`) | 3.1.5 | proposed (M5a) | `install-fabric.sh -f 3.1.5` (the script defaults to 2.5.16) |
+| Fabric CA | 1.5.24 | proposed (M5b), only if Fabric CA is chosen over cryptogen | https://github.com/hyperledger/fabric-ca/releases |
+| fabric-nodeenv (chaincode runtime) | 2.5.8 (Node 22.12.0, measured), digest sha256:17e2d447ca0de5b4e3f6950a1c9b24ecfdeecdd90e111e11d771970d35159bf1, 570 MB | pulled; used from M5a | https://github.com/hyperledger/fabric-chaincode-node/blob/main/COMPATIBILITY.md |
+| fabric-contract-api, fabric-shim | 2.5.8 | proposed (M5a) | npm registry |
+| @hyperledger/fabric-gateway | 1.13.0 (requires Node ≥ 22.12.0) | proposed (M5a) | https://github.com/hyperledger/fabric-gateway/releases |
+| @grpc/grpc-js | 1.14.x, exact version from the lockfile | proposed (M5a) | |
+
+## Databases
+
+| Component | Version | Status |
+| --- | --- | --- |
+| PostgreSQL | 19.x, exact tag and digest pinned in M2 | proposed (M2); question Q5 in the M0 plan |
+| SQLite (offline queue) | pinned with its driver in M4 | proposed (M4) |
+
+## CI (GitHub Actions, `.github/workflows/ci.yml`)
+
+| Component | Version |
+| --- | --- |
+| Runner image | ubuntu-24.04 |
+| Node.js matrix | 24.22.1 (host) and 22.12.0 (exactly the Node inside fabric-nodeenv:2.5.8; see DECISIONS D-004) |
+| actions/checkout | v7.0.1 @ 3d3c42e5aac5ba805825da76410c181273ba90b1 |
+| actions/setup-node | v7.2.0 @ 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce |
+| pnpm/action-setup | v6.1.1 @ 73e46992e05b19abd31f2f3c20e0e7370d762115 |
+
+## Change log
+
+| Date | Change | Reason |
+| --- | --- | --- |
+| 2026-12-14 | Initial pins (M0) | Plan `docs/plans/M0.md` approved |
