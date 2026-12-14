@@ -7,15 +7,15 @@ If `SPEC.md` and `docs/thesis/chapter-three-methods.md` disagree, stop and ask t
 
 ## Current milestone
 
-**M4: the offline facility client and the console's offline toggle.** Plan `docs/plans/M4.md`, approved
-14 December 2026 (O-Q1 to O-Q4 as recommended, D-022). Built and tested; **awaiting the candidate's review**
-(`docs/candidate-notes/M4.md`). Do not start M5a until approved.
-M1, M2 and M3 were approved complete on 14 December 2026. **Never change
+**M5a: the Fabric toolchain proof.** Plan `docs/plans/M5a.md` written 14 December 2026; **awaiting the
+candidate's approval** (questions F-Q1 to F-Q3). Write no M5a code until approved.
+M1, M2, M3 and M4 were approved complete on 14 December 2026. **Never change
 `packages/workload/config/thesis.yaml` without a new decision entry.**
 
 **M0** is still open: the first push to GitHub must show CI green (DECISIONS D-009). Pushed to
 https://github.com/Nathan-Yennupiak/referral-framework on 14 December 2026; the first run did not start because the
-GitHub account is locked for a billing issue (only the candidate can clear it).
+GitHub account is locked for a billing issue (only the candidate can clear it). Both unit jobs were re-run
+locally on Linux (Docker) from a clean checkout of cc4d540 and pass; nothing in the code blocks CI.
 Open questions: D1–D5 (spec vs Chapter Three) and Q3–Q5 in `docs/plans/M0.md`.
 
 Update this section at the start and end of every milestone.
